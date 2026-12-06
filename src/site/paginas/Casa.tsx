@@ -6,7 +6,7 @@ import { fotos, type Foto } from '../dados';
 
 // Só fotografias: a ordem segue uma visita à casa, da rua aos quartos.
 const galeria: { foto: Foto; legenda: string }[] = [
-  { foto: fotos.fachada, legenda: 'A rua e a porta' },
+  { foto: fotos.fachada, legenda: 'A porta' },
   { foto: fotos.entrada, legenda: 'Entrada' },
   { foto: fotos.cozinha, legenda: 'Cozinha' },
   { foto: fotos.quarto, legenda: 'Quarto' },
