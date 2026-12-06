@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { useTopo } from '../Estrutura';
 import { FaixaComoChegar } from '../ComoChegar';
+import { Aldeia } from '../Aldeia';
 import { BrasaoDesenhado, PinoCasa } from '../Marca';
 import { Capela, Linha, Estandarte, Melancia } from '../desenhos';
 import { Acende, aposAbertura, GRANDE, gsap, ScrollTrigger, TELEFONE, Imagem, Ligacao, Linhas, Revela, semMovimento, useAnimacao } from '../kit';
@@ -14,6 +15,7 @@ export default function Inicio() {
     <>
       <Capa />
       <Manifesto />
+      <Aldeia />
       <FaixaComoChegar />
       <ACasa />
       <OMapa />

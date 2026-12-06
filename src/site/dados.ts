@@ -27,6 +27,9 @@ export const fotos = {
   piscina: f('piscina', 'Piscina Municipal do Ladoeiro ao ar livre, com toldos azuis e espreguiçadeiras', 1536, 1024),
   ribeiro: f('ribeiro-das-lajes', 'Ribeiro das Lajes: lavadouro de pedra com telheiro vermelho sobre a água corrente, entre muros e verdura', 1736, 904),
   chafariz: f('chafariz-novo', 'Chafariz Novo do Ladoeiro, muro branco com arco cor de laranja e grade verde, numa rua de calçada', 1536, 1024),
+  // Fotografias novas do Eduardo (06/12/2026), mais quentes que as do mapa; usadas na secção da aldeia da página inicial.
+  igrejaAdro: f('igreja-adro', 'Igreja Matriz do Ladoeiro ao fim da tarde: torre sineira com relógio, cantaria de granito e oliveiras no adro de calçada', 1600, 800),
+  largoTarde: f('largo-tarde', 'Largo do Cruzeiro ao fim da tarde: pinheiro manso, o cruzeiro de pedra e gente sentada na esplanada à sombra de uma laranjeira', 1600, 898),
   placa: f('interior-placa', 'Placas de madeira na parede: o que faz a nossa casa especial é quem a habita', 1536, 2048),
 };
 
