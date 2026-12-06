@@ -306,13 +306,13 @@ function Reservar() {
       clipPath: 'inset(0% 0% 0% 0% round 0px)', ease: 'none',
       scrollTrigger: { trigger: el, start: 'top 85%', end: 'top 15%', scrub: 0.6 },
     });
-    gsap.fromTo(el.querySelector('[data-janela] img'), { scale: 1.25 }, { scale: 1, ease: 'none', scrollTrigger: { trigger: el, start: 'top bottom', end: 'bottom top', scrub: true } });
+    gsap.fromTo(el.querySelector('[data-janela] img'), { scale: 1.06 }, { scale: 1, ease: 'none', scrollTrigger: { trigger: el, start: 'top bottom', end: 'bottom top', scrub: true } });
   }, { scope: ref });
 
   return (
     <section ref={ref} className="relative bg-creme">
       <div data-janela className="relative min-h-dvh overflow-hidden bg-noite text-creme">
-        <Imagem foto={fotos.fachada} sizes="100vw" className="absolute inset-0 h-full w-full object-cover" />
+        <Imagem foto={fotos.fachada} sizes="(max-aspect-ratio: 5/4) 125vh, 100vw" className="absolute inset-0 h-full w-full object-cover" />
         <div className="absolute inset-0 bg-[linear-gradient(to_top,rgb(38_50_31/0.85),rgb(38_50_31/0.25)_55%,rgb(38_50_31/0.35))]" />
         <div className="contentor relative flex min-h-dvh flex-col justify-end gap-10 pb-14 pt-32 lg:pb-20">
           <Linhas as="h2" className="titulo t-gigante max-w-[11ch]">Fique <em>no Beco.</em></Linhas>
