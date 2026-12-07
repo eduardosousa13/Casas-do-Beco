@@ -4,7 +4,8 @@ import { fotos, type Foto } from './dados';
 
 // Conceito "acordeão": sítios da aldeia em painéis lado a lado (no telemóvel, um por cima do outro).
 // Um painel está aberto e os outros ficam como tiras estreitas da mesma fotografia.
-// - Passa sozinho ao painel seguinte a cada PASSO ms, só com a secção no ecrã e a página à vista. Se a
+// - Abre sempre no Largo (e volta a ele quando a secção sai do ecrã).
+// - Passa sozinho ao painel seguinte a cada PASSO ms, só com a fila bem à vista e a página à vista. Se a
 //   pessoa estiver a fazer scroll nesse momento, espera que pare (abrir um painel recalcula a fila, e assim
 //   isso nunca calha no mesmo fotograma que o scroll; num telemóvel lento perdia fotogramas).
 // - Com rato, passar por cima abre esse painel e para o avanço; ao sair continua a partir dele. Tocar ou
@@ -15,9 +16,9 @@ import { fotos, type Foto } from './dados';
 // - A fotografia de cada painel tem sempre o tamanho do painel aberto e fica centrada: abrir e fechar só
 //   corta mais ou menos dela, a imagem nunca é redimensionada.
 const sitios: { foto: Foto; nome: string; tipo: string }[] = [
-  { foto: fotos.igrejaAdro, nome: 'Igreja Matriz', tipo: 'Património' },
   { foto: fotos.largoTarde, nome: 'Largo do Cruzeiro', tipo: 'Centro da aldeia' },
-  { foto: fotos.fonte, nome: 'Fonte Grande', tipo: 'Património · 1571' },
+  { foto: fotos.igrejaAdro, nome: 'Igreja Matriz', tipo: 'Património' },
+  { foto: fotos.fonte, nome: 'Fonte Grande', tipo: 'Património' },
   { foto: fotos.ribeiro, nome: 'Ribeiro das Lajes', tipo: 'Património' },
   { foto: fotos.fontePias, nome: 'Fonte das Pias', tipo: 'Património' },
 ];
@@ -50,13 +51,17 @@ export function Aldeia() {
 
   // Secção no ecrã e página à vista; hora do último scroll.
   useEffect(() => {
-    const st = ScrollTrigger.create({ trigger: fila.current, start: 'top 90%', end: 'bottom 10%',
+    // Só conta com a fila bem à vista, para quem chega ver sempre o Largo primeiro.
+    const st = ScrollTrigger.create({ trigger: fila.current, start: 'top 65%', end: 'bottom 35%',
       onToggle: s => setAVista(s.isActive && !document.hidden) });
+    // Quando a secção sai por completo do ecrã, volta ao Largo sem ninguém ver a troca.
+    const fora = ScrollTrigger.create({ trigger: fila.current, start: 'top bottom', end: 'bottom top',
+      onToggle: s => { if (!s.isActive) setAtivo(0); } });
     const aba = () => setAVista(st.isActive && !document.hidden);
     const rola = () => { ultimoScroll.current = performance.now(); };
     document.addEventListener('visibilitychange', aba);
     addEventListener('scroll', rola, { passive: true });
-    return () => { st.kill(); document.removeEventListener('visibilitychange', aba); removeEventListener('scroll', rola); };
+    return () => { st.kill(); fora.kill(); document.removeEventListener('visibilitychange', aba); removeEventListener('scroll', rola); };
   }, []);
 
   // Avanço sozinho. Qualquer troca (sozinha, toque, rato) recomeça a contagem.
@@ -85,14 +90,7 @@ export function Aldeia() {
   return (
     <section ref={ref} aria-label="O Ladoeiro em fotografias" className="bg-creme pb-24 lg:pb-36">
       <div className="contentor">
-        <div className="mb-8 flex items-end justify-between gap-6 lg:mb-12">
-          <Linhas as="h2" className="titulo t-grande">O Ladoeiro, <em>de perto.</em></Linhas>
-          <p className="caps numeros shrink-0 pb-2 text-terra/80" aria-hidden>
-            <span className="inline-block w-[2ch] text-right">{String(ativo + 1).padStart(2, '0')}</span>
-            <span className="mx-2 inline-block h-px w-6 translate-y-[-0.25em] bg-ocre align-middle" />
-            {String(N).padStart(2, '0')}
-          </p>
-        </div>
+        <Linhas as="h2" className="titulo t-grande mb-8 lg:mb-12">Um pouco <em>da nossa terra.</em></Linhas>
         <div ref={fila} className="flex h-[min(132vw,36rem)] flex-col gap-2 [contain:strict] md:h-[clamp(18rem,62vh,40rem)] md:flex-row md:gap-3"
           onPointerLeave={e => { if (e.pointerType === 'mouse') setParado(false); }}
           onFocus={e => { if (e.target.matches(':focus-visible')) setParado(true); }}
@@ -112,9 +110,8 @@ export function Aldeia() {
                 </span>
                 <span className="absolute inset-0 bg-noite/45 transition-opacity duration-700 group-data-aberto:opacity-0 group-hover:opacity-20" aria-hidden />
                 <span className="absolute inset-x-0 bottom-0 h-2/3 bg-gradient-to-t from-noite/75 to-transparent opacity-0 transition-opacity duration-700 group-data-aberto:opacity-100" aria-hidden />
-                <span className="caps numeros absolute left-4 top-4 text-creme/90 lg:left-5 lg:top-5">{String(i + 1).padStart(2, '0')}</span>
                 {/* Fechado: o nome ao alto no computador, deitado no telemóvel. */}
-                <span className="caps absolute bottom-1/2 left-14 translate-y-1/2 whitespace-nowrap text-creme/90 transition-opacity duration-500 group-data-aberto:opacity-0 md:bottom-5 md:left-1/2 md:-translate-x-1/2 md:translate-y-0 md:rotate-180 md:[writing-mode:vertical-rl]">
+                <span className="caps absolute bottom-1/2 left-4 translate-y-1/2 whitespace-nowrap text-creme/90 transition-opacity duration-500 group-data-aberto:opacity-0 md:bottom-5 md:left-1/2 md:-translate-x-1/2 md:translate-y-0 md:rotate-180 md:[writing-mode:vertical-rl]">
                   {s.nome}
                 </span>
                 {/* Aberto: nome grande e o tipo por cima. */}
