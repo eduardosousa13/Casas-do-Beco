@@ -41,10 +41,10 @@ export function Melancia({ className = '' }: { className?: string }) {
   );
 }
 
-// Duas fatias de melancia juntas, em leque. A da frente é pintada com a cor do fundo (creme) para tapar
+// Duas fatias de melancia juntas, em leque. A da frente é pintada com a cor do fundo (fundo) para tapar
 // os traços da de trás; o arco interior marca a casca. Os arcos são curvas de Bézier (e não comandos A) para o plugin traco medir
 // o comprimento sem perguntar ao navegador. Inicio/fim um pouco mais curtos que o habitual: acaba de se desenhar um pouco mais cedo.
-export function FatiasMelancia({ className = '' }: { className?: string }) {
+export function FatiasMelancia({ className = '', fundo = 'var(--color-creme)' }: { className?: string; fundo?: string }) {
   const fatia = 'M0 0 L-46.95 88.29 C-17.6 103.9 17.6 103.9 46.95 88.29 Z';
   const casca = 'M-42.26 79.46 C-15.84 93.51 15.84 93.51 42.26 79.46';
   return (
@@ -56,7 +56,7 @@ export function FatiasMelancia({ className = '' }: { className?: string }) {
           <path d="M-7 30 q2.2 3.6 0 6.8 q-2.2-3.1 0-6.8 M9 42 q2.2 3.6 0 6.8 q-2.2-3.1 0-6.8 M-17 52 q2.2 3.6 0 6.8 q-2.2-3.1 0-6.8" />
         </g>
         <g transform="translate(146 38) rotate(12)">
-          <path d={fatia} fill="var(--color-creme)" />
+          <path d={fatia} fill={fundo} />
           <path d={casca} />
           <path d="M-3 32 q2.2 3.6 0 6.8 q-2.2-3.1 0-6.8 M12 46 q2.2 3.6 0 6.8 q-2.2-3.1 0-6.8 M-14 50 q2.2 3.6 0 6.8 q-2.2-3.1 0-6.8 M3 62 q2.2 3.6 0 6.8 q-2.2-3.1 0-6.8 M21 66 q2.2 3.6 0 6.8 q-2.2-3.1 0-6.8 M-23 68 q2.2 3.6 0 6.8 q-2.2-3.1 0-6.8" />
         </g>

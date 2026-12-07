@@ -267,7 +267,7 @@ function AsTradicoes() {
         <div className="lg:sticky lg:top-32 lg:self-start">
           <Linhas as="h2" className="titulo t-grande">As tradições <em>que nos juntam.</em></Linhas>
           <Acende className="corrido mt-8 text-[1.15rem] leading-relaxed">
-            O ano no Ladoeiro tem datas marcadas: a procissão de Santa Catarina de Sena, a apanha e o Festival da Melancia, as festas de verão no largo. Venha numa dessas semanas e fica a conhecer a aldeia por dentro.
+            O ano no Ladoeiro tem datas marcadas: a romaria de Santa Catarina de Sena, a apanha e o Festival da Melancia, as festas de verão no largo. Venha numa dessas semanas e fica a conhecer a aldeia por dentro.
           </Acende>
           <Ligacao para="/tradicoes" className="mt-10">Conhecer as tradições</Ligacao>
         </div>
@@ -276,7 +276,7 @@ function AsTradicoes() {
             <Revela foto={fotos.procissao} sizes="(min-width: 1024px) 34vw, 90vw" className="aspect-[4/5] rounded-[2px]" />
             <div>
               <Estandarte className="mb-6 h-28 w-auto text-oliva" />
-              <h3 className="titulo t-pequena">Procissão de <em>Santa Catarina de Sena</em></h3>
+              <h3 className="titulo t-pequena">Romaria de <em>Santa Catarina de Sena</em></h3>
               <p className="mt-4 text-terra/85">A santa sai em andor florido pelos caminhos entre os pomares, com o estandarte à frente e quase toda a aldeia atrás.</p>
             </div>
           </article>
@@ -318,7 +318,7 @@ function Reservar() {
         <div className="contentor relative flex min-h-dvh flex-col justify-end gap-10 pb-14 pt-32 lg:pb-20">
           <Linhas as="h2" className="titulo t-gigante max-w-[11ch]">Fique <em>no Beco.</em></Linhas>
           <div className="flex flex-wrap items-end justify-between gap-8">
-            <p className="corrido text-creme/90">Escolha a casa e as datas. As reservas são feitas diretamente connosco, quarto a quarto.</p>
+            <p className="corrido text-creme/90">Escolha a casa e as datas. As reservas são feitas diretamente connosco.</p>
             <Ligacao para="/reservas" claro principal>Ver casas e datas</Ligacao>
           </div>
         </div>

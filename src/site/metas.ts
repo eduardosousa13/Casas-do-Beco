@@ -7,7 +7,7 @@ const metas: Record<string, Meta> = {
   '/': { titulo: 'Casas do Beco · Alojamento local no Ladoeiro', descricao: 'Alojamento local no Ladoeiro, Idanha-a-Nova, na Beira Baixa.' },
   '/casa': { titulo: 'A casa · Casas do Beco', descricao: 'Fotografias da casa: entrada, cozinha, quartos e casa de banho, numa rua sossegada do Ladoeiro.' },
   '/mapa': { titulo: 'Mapa do Ladoeiro · Casas do Beco', descricao: 'Mapa da aldeia do Ladoeiro com o que há à volta da casa: a Igreja Matriz, a Fonte Grande, o Largo do Cruzeiro, a piscina e o recinto da festa.' },
-  '/tradicoes': { titulo: 'Tradições do Ladoeiro · Casas do Beco', descricao: 'A Procissão de Santa Catarina de Sena, o Festival da Melancia e a apanha: as alturas em que vale a pena estar no Ladoeiro.' },
+  '/tradicoes': { titulo: 'Tradições do Ladoeiro · Casas do Beco', descricao: 'A Romaria de Santa Catarina de Sena, o Festival da Melancia e a apanha: as alturas em que vale a pena estar no Ladoeiro.' },
   '/sobre-nos': { titulo: 'Sobre nós e contactos · Casas do Beco', descricao: 'Somos uma família do Ladoeiro. Fale connosco por e-mail, telefone ou WhatsApp.' },
   '/reservas': { titulo: 'Reservas · Casas do Beco', descricao: 'Para saber que datas temos livres, fale connosco por e-mail ou telefone. As reservas pelo site abrem em breve.' },
   '/termos': { titulo: 'Termos e condições · Casas do Beco', descricao: 'Termos e condições do alojamento local Casas do Beco, no Ladoeiro.' },
