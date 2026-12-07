@@ -4,7 +4,7 @@ import { fotos, type Foto } from './dados';
 
 // Conceito "acordeão": sítios da aldeia em painéis lado a lado (no telemóvel, um por cima do outro).
 // Um painel está aberto e os outros ficam como tiras estreitas da mesma fotografia.
-// - Abre sempre no Largo (e volta a ele quando a secção sai do ecrã).
+// - Abre sempre no Largo (2.º painel) (e volta a ele quando a secção sai do ecrã).
 // - Passa sozinho ao painel seguinte a cada PASSO ms, só com a fila bem à vista e a página à vista. Se a
 //   pessoa estiver a fazer scroll nesse momento, espera que pare (abrir um painel recalcula a fila, e assim
 //   isso nunca calha no mesmo fotograma que o scroll; num telemóvel lento perdia fotogramas).
@@ -16,8 +16,8 @@ import { fotos, type Foto } from './dados';
 // - A fotografia de cada painel tem sempre o tamanho do painel aberto e fica centrada: abrir e fechar só
 //   corta mais ou menos dela, a imagem nunca é redimensionada.
 const sitios: { foto: Foto; nome: string; tipo: string }[] = [
-  { foto: fotos.largoTarde, nome: 'Largo do Cruzeiro', tipo: 'Centro da aldeia' },
   { foto: fotos.igrejaAdro, nome: 'Igreja Matriz', tipo: 'Património' },
+  { foto: fotos.largoTarde, nome: 'Largo do Cruzeiro', tipo: 'Centro da aldeia' },
   { foto: fotos.fonte, nome: 'Fonte Grande', tipo: 'Património' },
   { foto: fotos.ribeiro, nome: 'Ribeiro das Lajes', tipo: 'Património' },
   { foto: fotos.fontePias, nome: 'Fonte das Pias', tipo: 'Património' },
@@ -26,11 +26,12 @@ const N = sitios.length;
 const ABERTO = 5 / 8;                          // parte da fila do painel aberto
 const CRESCE = (ABERTO / ((1 - ABERTO) / (N - 1))); // flex-grow do aberto, com as tiras a 1
 const PASSO = 3500;                            // tempo em cada painel
+const INICIO = 1;                              // o Largo do Cruzeiro (2.º) é o que está aberto ao chegar
 
 export function Aldeia() {
   const ref = useRef<HTMLElement>(null);
   const fila = useRef<HTMLDivElement>(null);
-  const [ativo, setAtivo] = useState(0);
+  const [ativo, setAtivo] = useState(INICIO);
   const [aVista, setAVista] = useState(false);   // secção no ecrã e página visível
   const [parado, setParado] = useState(false);   // rato ou teclado em cima da fila
   const ultimoScroll = useRef(0);
@@ -56,7 +57,7 @@ export function Aldeia() {
       onToggle: s => setAVista(s.isActive && !document.hidden) });
     // Quando a secção sai por completo do ecrã, volta ao Largo sem ninguém ver a troca.
     const fora = ScrollTrigger.create({ trigger: fila.current, start: 'top bottom', end: 'bottom top',
-      onToggle: s => { if (!s.isActive) setAtivo(0); } });
+      onToggle: s => { if (!s.isActive) setAtivo(INICIO); } });
     const aba = () => setAVista(st.isActive && !document.hidden);
     const rola = () => { ultimoScroll.current = performance.now(); };
     document.addEventListener('visibilitychange', aba);
