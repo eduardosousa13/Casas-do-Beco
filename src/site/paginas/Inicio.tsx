@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { useTopo } from '../Estrutura';
 import { FaixaComoChegar } from '../ComoChegar';
 import { BrasaoDesenhado, PinoCasa } from '../Marca';
-import { Capela, Linha, Estandarte, Melancia } from '../desenhos';
+import { Capela, Linha, Estandarte, FatiasMelancia } from '../desenhos';
 import { Acende, aposAbertura, GRANDE, gsap, ScrollTrigger, TELEFONE, Imagem, Ligacao, Linhas, Revela, semMovimento, useAnimacao } from '../kit';
 import { fotos, pontos } from '../dados';
 import { cheio, emblema, TRANSFORMA, VISTA } from '../logotipo';
@@ -283,7 +283,7 @@ function AsTradicoes() {
           <article className="grid gap-8">
             <Revela foto={fotos.festival} sizes="(min-width: 1024px) 55vw, 90vw" className="aspect-[16/9] rounded-[2px]" />
             <div className="grid gap-6 sm:grid-cols-[auto_1fr] sm:items-start">
-              <Melancia className="h-24 w-auto text-oliva" />
+              <FatiasMelancia className="h-20 w-auto text-oliva" />
               <div>
                 <h3 className="titulo t-pequena">Festival <em>da Melancia</em></h3>
                 <p className="mt-4 max-w-[52ch] text-terra/85">A melancia do Ladoeiro tem selo próprio e uma festa só para ela: bancas carregadas, música e a aldeia toda na rua.</p>
@@ -306,13 +306,14 @@ function Reservar() {
       clipPath: 'inset(0% 0% 0% 0% round 0px)', ease: 'none',
       scrollTrigger: { trigger: el, start: 'top 85%', end: 'top 15%', scrub: 0.6 },
     });
+    // O zoom parte da porta (transformOrigin igual à posição da foto), para ela não sair do ecrã no telemóvel.
     gsap.fromTo(el.querySelector('[data-janela] img'), { scale: 1.06 }, { scale: 1, ease: 'none', scrollTrigger: { trigger: el, start: 'top bottom', end: 'bottom top', scrub: true } });
   }, { scope: ref });
 
   return (
     <section ref={ref} className="relative bg-creme">
       <div data-janela className="relative min-h-dvh overflow-hidden bg-noite text-creme">
-        <Imagem foto={fotos.fachada} sizes="(max-aspect-ratio: 5/4) 125vh, 100vw" className="absolute inset-0 h-full w-full object-cover" />
+        <Imagem foto={fotos.fachadaFrente} sizes="(max-aspect-ratio: 5/4) 125vh, 100vw" className="absolute inset-0 h-full w-full object-cover" style={{ transformOrigin: '20% 62%' }} />
         <div className="absolute inset-0 bg-[linear-gradient(to_top,rgb(38_50_31/0.85),rgb(38_50_31/0.25)_55%,rgb(38_50_31/0.35))]" />
         <div className="contentor relative flex min-h-dvh flex-col justify-end gap-10 pb-14 pt-32 lg:pb-20">
           <Linhas as="h2" className="titulo t-gigante max-w-[11ch]">Fique <em>no Beco.</em></Linhas>

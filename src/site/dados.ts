@@ -9,6 +9,8 @@ export const fotos = {
   hero: f('hero', 'Pintura de uma noite de festa no Ladoeiro: mesas sob uma árvore em flor, luzes acesas e o palco ao fundo', 1672, 941),
   aldeia: f('aldeia', 'Vista aérea do Ladoeiro, com o casario branco de telhados vermelhos rodeado de olivais', 1774, 887),
   fachada: f('fachada', 'Entrada das Casas do Beco: porta de vidro com alpendre numa parede de pedra, vasos de plantas e portão do pátio, ao fim da tarde', 1402, 1122, '22% 65%'),
+  // Fachada de frente (06/12/2026): fecha a página inicial em "Fique no Beco".
+  fachadaFrente: f('fachada-frente', 'Fachada das Casas do Beco de frente, ao fim da tarde: parede de pedra com porta de vidro e alpendre, janela de portadas verdes e vasos à entrada', 1402, 1122, '20% 62%'),
   capela: f('capela', 'Capela do Espírito Santo, branca com cantaria de granito, entre oliveiras', 1536, 1024),
   casaSantos: f('casa-santos', 'Fachada da Casa Santos, loja da aldeia com toldos e garrafas de gás à porta', 1536, 1024),
   largo: f('largo', 'Largo do Cruzeiro do Ladoeiro, com um pinheiro manso, o cruzeiro e esplanada à sombra de uma laranjeira', 1920, 1078),
