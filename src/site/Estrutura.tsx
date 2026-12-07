@@ -186,7 +186,7 @@ function Menu({ aberto, fechar }: { aberto: boolean; fechar: () => void }) {
             {itens.map((p, i) => {
               const camada = `absolute inset-0 transition-[opacity,transform] duration-700 ease-(--ease-sai) ${foco === i ? 'scale-100 opacity-100' : 'scale-105 opacity-0'}`;
               if (i === 0) return (
-                <div key={p.para} aria-hidden className={`${camada} grid place-items-center bg-noite text-creme`}>
+                <div key={p.para} aria-hidden className={`${camada} grid place-items-center text-creme`}>
                   <Logo className="w-[62%]" />
                 </div>
               );
