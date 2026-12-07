@@ -30,6 +30,7 @@ export const fotos = {
   // Fotografias novas do Eduardo (06/12/2026), mais quentes que as do mapa; usadas na secção da aldeia da página inicial.
   igrejaAdro: f('igreja-adro', 'Igreja Matriz do Ladoeiro ao fim da tarde: torre sineira com relógio, cantaria de granito e oliveiras no adro de calçada', 1600, 800),
   largoTarde: f('largo-tarde', 'Largo do Cruzeiro ao fim da tarde: pinheiro manso, o cruzeiro de pedra e gente sentada na esplanada à sombra de uma laranjeira', 1600, 898),
+  fontePias: f('fonte-pias', 'Fonte das Pias: parede caiada com barras amarelas, placa com o nome, bica de água e pias de pedra em fila, junto a um telheiro com mesas de merenda', 1536, 1024),
   placa: f('interior-placa', 'Placas de madeira na parede: o que faz a nossa casa especial é quem a habita', 1536, 2048),
 };
 
@@ -89,6 +90,12 @@ export const pontos: Ponto[] = [
     texto: 'Era aqui que noutros tempos se lavava a roupa. Ficaram as pedras, o tanque e a água corrente, num recanto fresco à sombra das árvores.' },
   { id: 'chafariz', x: 498, y: 347, nome: 'Chafariz Novo', tipo: 'Património', foto: fotos.chafariz,
     texto: 'Chafariz caiado com o arco pintado de laranja, junto ao recinto do Palco Multiusos, à beira dos olivais.' },
+];
+
+// Lugares longe da aldeia, fora da fotografia aérea: aparecem na lista da página do mapa, sem ponto no mapa.
+export const foraDoMapa: Omit<Ponto, 'x' | 'y'>[] = [
+  { id: 'fonte-pias', nome: 'Fonte das Pias', tipo: 'Património', foto: fotos.fontePias,
+    texto: 'Fonte caiada com a bica e as pias de pedra em fila, onde corre a água. Ao lado há um telheiro com mesas para merendas.' },
 ];
 
 // Reservas pelo site: desligadas até o cliente querer reservas e pagamentos online. Enquanto for false,

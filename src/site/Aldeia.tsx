@@ -2,37 +2,45 @@ import { useEffect, useRef, useState } from 'react';
 import { gsap, Imagem, Linhas, ScrollTrigger, semMovimento, useAnimacao } from './kit';
 import { fotos, type Foto } from './dados';
 
-// Conceito "acordeão": quatro sítios da aldeia em painéis lado a lado (no telemóvel, um por cima do outro).
+// Conceito "acordeão": sítios da aldeia em painéis lado a lado (no telemóvel, um por cima do outro).
 // Um painel está aberto e os outros ficam como tiras estreitas da mesma fotografia.
-// - O scroll abre o painel seguinte à medida que a secção atravessa o ecrã (troca quando passa um quarto da
-//   secção e o scroll para; não há nada preso ao scroll nem a segurar a página).
-// - Com rato, passar por cima abre esse painel; ao sair volta ao que o scroll indica. No toque, tocar abre.
-// - A soma das larguras (ou alturas) é sempre a mesma, por isso abrir um painel nunca empurra a página.
-// - A fila tem contain: strict (tamanho fixo), para o abrir e fechar dos painéis não obrigar a recalcular o
-//   resto da página.
+// - Passa sozinho ao painel seguinte a cada PASSO ms, só com a secção no ecrã e a página à vista. Se a
+//   pessoa estiver a fazer scroll nesse momento, espera que pare (abrir um painel recalcula a fila, e assim
+//   isso nunca calha no mesmo fotograma que o scroll; num telemóvel lento perdia fotogramas).
+// - Com rato, passar por cima abre esse painel e para o avanço; ao sair continua a partir dele. Tocar ou
+//   clicar abre e recomeça a contagem. Com o teclado em cima de um painel também para.
+// - O painel aberto tem sempre o mesmo tamanho (5/8 da fila, como quando eram quatro); as tiras dividem o
+//   resto, por isso com mais fotografias ficam mais estreitas. A soma nunca muda: a página não salta.
+// - A fila tem contain: strict (tamanho fixo), para o abrir e fechar não obrigar a recalcular o resto da página.
 // - A fotografia de cada painel tem sempre o tamanho do painel aberto e fica centrada: abrir e fechar só
-//   corta mais ou menos dela, a imagem nunca é redimensionada (nada de repintar fotografias a meio).
+//   corta mais ou menos dela, a imagem nunca é redimensionada.
 const sitios: { foto: Foto; nome: string; tipo: string }[] = [
   { foto: fotos.igrejaAdro, nome: 'Igreja Matriz', tipo: 'Património' },
   { foto: fotos.largoTarde, nome: 'Largo do Cruzeiro', tipo: 'Centro da aldeia' },
   { foto: fotos.fonte, nome: 'Fonte Grande', tipo: 'Património · 1571' },
   { foto: fotos.ribeiro, nome: 'Ribeiro das Lajes', tipo: 'Património' },
+  { foto: fotos.fontePias, nome: 'Fonte das Pias', tipo: 'Património' },
 ];
+const N = sitios.length;
+const ABERTO = 5 / 8;                          // parte da fila do painel aberto
+const CRESCE = (ABERTO / ((1 - ABERTO) / (N - 1))); // flex-grow do aberto, com as tiras a 1
+const PASSO = 3500;                            // tempo em cada painel
 
 export function Aldeia() {
   const ref = useRef<HTMLElement>(null);
   const fila = useRef<HTMLDivElement>(null);
   const [ativo, setAtivo] = useState(0);
-  const pelaRoda = useRef(0);      // painel que o scroll indica
-  const rato = useRef(false);      // o rato está por cima da fila
+  const [aVista, setAVista] = useState(false);   // secção no ecrã e página visível
+  const [parado, setParado] = useState(false);   // rato ou teclado em cima da fila
+  const ultimoScroll = useRef(0);
 
-  // Tamanho do painel aberto, em píxeis, para a fotografia de cada painel (5 partes em 8, menos os espaços).
+  // Tamanho do painel aberto, em píxeis, para a fotografia de cada painel.
   useEffect(() => {
     const el = fila.current!;
     const medir = () => {
       const espaco = parseFloat(getComputedStyle(el).columnGap) || parseFloat(getComputedStyle(el).rowGap) || 0;
-      el.style.setProperty('--aberto-l', `${(el.clientWidth - espaco * 3) * 5 / 8}px`);
-      el.style.setProperty('--aberto-a', `${(el.clientHeight - espaco * 3) * 5 / 8}px`);
+      el.style.setProperty('--aberto-l', `${(el.clientWidth - espaco * (N - 1)) * ABERTO}px`);
+      el.style.setProperty('--aberto-a', `${(el.clientHeight - espaco * (N - 1)) * ABERTO}px`);
     };
     medir();
     const ro = new ResizeObserver(medir);
@@ -40,28 +48,36 @@ export function Aldeia() {
     return () => ro.disconnect();
   }, []);
 
+  // Secção no ecrã e página à vista; hora do último scroll.
+  useEffect(() => {
+    const st = ScrollTrigger.create({ trigger: fila.current, start: 'top 90%', end: 'bottom 10%',
+      onToggle: s => setAVista(s.isActive && !document.hidden) });
+    const aba = () => setAVista(st.isActive && !document.hidden);
+    const rola = () => { ultimoScroll.current = performance.now(); };
+    document.addEventListener('visibilitychange', aba);
+    addEventListener('scroll', rola, { passive: true });
+    return () => { st.kill(); document.removeEventListener('visibilitychange', aba); removeEventListener('scroll', rola); };
+  }, []);
+
+  // Avanço sozinho. Qualquer troca (sozinha, toque, rato) recomeça a contagem.
+  useEffect(() => {
+    if (!aVista || parado || semMovimento()) return;
+    let t = 0;
+    const passar = () => {
+      const desde = performance.now() - ultimoScroll.current;
+      if (desde < 150) { t = window.setTimeout(passar, 150 - desde + 10); return; }
+      setAtivo(a => (a + 1) % N);
+    };
+    t = window.setTimeout(passar, PASSO);
+    return () => clearTimeout(t);
+  }, [ativo, aVista, parado]);
+
   useAnimacao(() => {
-    const el = fila.current!;
-    // O scroll escolhe o painel: troca só quando passa um limiar, e o rato por cima tem prioridade. A troca
-    // espera que o scroll pare (150 ms): abrir um painel recalcula a fila, e assim isso nunca acontece no mesmo
-    // fotograma que o scroll (num telemóvel lento, fazer as duas coisas juntas perdia fotogramas).
-    let espera = 0;
-    ScrollTrigger.create({
-      trigger: el, start: 'top 70%', end: 'bottom 30%',
-      onUpdate: s => {
-        const i = Math.min(sitios.length - 1, Math.floor(s.progress * sitios.length));
-        clearTimeout(espera);
-        if (i === pelaRoda.current) return;
-        espera = window.setTimeout(() => {
-          pelaRoda.current = i;
-          if (!rato.current) setAtivo(i);
-        }, 150);
-      },
-    });
     if (semMovimento()) return;
+    const el = fila.current!;
     // Entrada (uma vez): os painéis sobem um a um.
     gsap.fromTo(el.children, { yPercent: 8, opacity: 0 }, {
-      yPercent: 0, opacity: 1, duration: 1.3, stagger: 0.09, ease: 'expo.out',
+      yPercent: 0, opacity: 1, duration: 1.3, stagger: 0.08, ease: 'expo.out',
       scrollTrigger: { trigger: el, start: 'top 88%', once: true },
     });
   }, { scope: ref });
@@ -74,19 +90,21 @@ export function Aldeia() {
           <p className="caps numeros shrink-0 pb-2 text-terra/80" aria-hidden>
             <span className="inline-block w-[2ch] text-right">{String(ativo + 1).padStart(2, '0')}</span>
             <span className="mx-2 inline-block h-px w-6 translate-y-[-0.25em] bg-ocre align-middle" />
-            {String(sitios.length).padStart(2, '0')}
+            {String(N).padStart(2, '0')}
           </p>
         </div>
         <div ref={fila} className="flex h-[min(132vw,36rem)] flex-col gap-2 [contain:strict] md:h-[clamp(18rem,62vh,40rem)] md:flex-row md:gap-3"
-          onPointerLeave={e => { if (e.pointerType !== 'mouse') return; rato.current = false; setAtivo(pelaRoda.current); }}>
+          onPointerLeave={e => { if (e.pointerType === 'mouse') setParado(false); }}
+          onFocus={e => { if (e.target.matches(':focus-visible')) setParado(true); }}
+          onBlur={e => { if (!e.currentTarget.contains(e.relatedTarget)) setParado(false); }}>
           {sitios.map((s, i) => {
             const aberto = i === ativo;
             return (
               <button key={s.nome} type="button" aria-pressed={aberto} aria-label={s.nome} data-aberto={aberto || undefined}
-                onPointerEnter={e => { if (e.pointerType !== 'mouse') return; rato.current = true; setAtivo(i); }}
+                onPointerEnter={e => { if (e.pointerType !== 'mouse') return; setParado(true); setAtivo(i); }}
                 onClick={() => setAtivo(i)}
                 className="group relative min-h-0 min-w-0 basis-0 overflow-hidden bg-noite [contain:layout_paint] text-left text-creme transition-[flex-grow] duration-[900ms] ease-(--ease-sai)"
-                style={{ flexGrow: aberto ? 5 : 1 }}>
+                style={{ flexGrow: aberto ? CRESCE : 1 }}>
                 {/* A fotografia tem o tamanho do painel aberto e fica ao centro do painel. */}
                 <span className="absolute left-1/2 top-1/2 block h-[var(--aberto-a,100%)] w-full -translate-x-1/2 -translate-y-1/2 md:h-full md:w-[var(--aberto-l,100%)]">
                   <Imagem foto={s.foto} sizes="(min-width: 768px) 60vw, 70vw"
