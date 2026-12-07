@@ -9,7 +9,7 @@ import type { Foto } from './dados';
 // agarram-na e atiram-na com impulso. Ao passar o rato por cima ela abranda até parar, para se ver a
 // fotografia com calma. Só anda enquanto está no ecrã, e só mexe num transform: o resto da página não sente.
 // Nada fica preso ao scroll: a secção passa como as outras.
-const VELOCIDADE = 34; // px por segundo, em repouso
+const VELOCIDADE = 72; // px por segundo, em repouso
 const EMPURRAO = 0.55; // quanto da distância do scroll da página passa para a fita
 
 export function FitaViva({ itens, rotulo }: { itens: { foto: Foto; legenda: string }[]; rotulo: string }) {
@@ -157,31 +157,23 @@ export function FitaViva({ itens, rotulo }: { itens: { foto: Foto; legenda: stri
         <Imagem foto={foto} sizes="(min-width: 1024px) 40vw, (min-width: 640px) 55vw, 70vw"
           className="h-full w-full object-cover transition-transform duration-[1.2s] ease-[var(--ease-sai)] [@media(hover:hover)]:group-hover:scale-[1.04]" />
       </Link>
-      <span className="caps absolute -bottom-7 left-0 text-[0.68rem] text-terra/70">{legenda}</span>
     </li>
   ));
 
+  // Sem legendas nem barra de controlos: a fita fala por si. A pausa continua lá para quem navega com o teclado
+  // (obrigatória para movimento que não pára sozinho), mas só aparece quando recebe o foco.
   return (
-    <div>
-      <div ref={palco} className="fita-viva overflow-hidden pb-9">
-        <ul ref={pista} aria-label={rotulo} onDragStart={e => e.preventDefault()}
-          className="flex w-max gap-4 pl-4 will-change-transform [touch-action:pan-y] sm:gap-6 sm:pl-6 lg:gap-8 lg:pl-8 [&>li]:mr-0">
-          {volta(false)}
-          {volta(true)}
-        </ul>
-      </div>
-      <div className="contentor mt-5 flex items-center justify-between gap-6">
-        <p className="caps flex items-center gap-3 text-[0.68rem] text-terra/65">
-          <span className="fita-maos" aria-hidden>←&nbsp;→</span>
-          <span className="[@media(pointer:fine)]:hidden">Deslize para o lado</span>
-          <span className="hidden [@media(pointer:fine)]:inline">Arraste para o lado</span>
-        </p>
-        <button type="button" onClick={() => setParada(p => !p)} aria-pressed={parada}
-          className="caps flex items-center gap-2 text-[0.68rem] text-terra/75 hover:text-musgo">
-          {parada ? <Play size={14} strokeWidth={1.5} aria-hidden /> : <Pause size={14} strokeWidth={1.5} aria-hidden />}
-          {parada ? 'Continuar' : 'Pausa'}
-        </button>
-      </div>
+    <div ref={palco} className="fita-viva relative overflow-hidden">
+      <ul ref={pista} aria-label={rotulo} onDragStart={e => e.preventDefault()}
+        className="flex w-max gap-4 pl-4 will-change-transform [touch-action:pan-y] sm:gap-6 sm:pl-6 lg:gap-8 lg:pl-8">
+        {volta(false)}
+        {volta(true)}
+      </ul>
+      <button type="button" onClick={() => setParada(p => !p)} aria-pressed={parada}
+        className="caps absolute bottom-3 right-4 flex items-center gap-2 bg-creme px-3 py-2 text-[0.68rem] text-terra opacity-0 focus-visible:opacity-100 [&:not(:focus-visible)]:pointer-events-none">
+        {parada ? <Play size={14} strokeWidth={1.5} aria-hidden /> : <Pause size={14} strokeWidth={1.5} aria-hidden />}
+        {parada ? 'Continuar a fita' : 'Parar a fita'}
+      </button>
     </div>
   );
 }

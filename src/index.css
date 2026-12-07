@@ -163,8 +163,6 @@ html.anima [data-pino-entra]:not([data-pronto]) { opacity: 0; }
 @media (min-width: 1024px) { .fita-alto { height: min(62vh, 44vw); } }
 @media (pointer: fine) { .fita-viva ul { cursor: grab; } .fita-viva.a-arrastar ul { cursor: grabbing; } }
 .fita-viva.a-arrastar a { pointer-events: none; }
-@keyframes fita-maos { 0%, 100% { transform: translateX(-3px); } 50% { transform: translateX(3px); } }
-.fita-maos { display: inline-block; letter-spacing: 0; animation: fita-maos 1.8s ease-in-out infinite; }
 
 /* Linhas do SplitText: a máscara corta a linha enquanto sobe. */
 .linha-mascara { padding-bottom: 0.08em; margin-bottom: -0.08em; }
