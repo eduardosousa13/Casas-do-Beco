@@ -160,6 +160,14 @@ html.anima [data-revela] { clip-path: inset(100% 0% 0% 0%); }
 html.anima [data-cortina] { clip-path: inset(0% 0% 100% 0%); }
 html.anima [data-pino-entra]:not([data-pronto]) { opacity: 0; }
 
+/* Fita viva das fotografias da casa (página inicial). Todas à mesma altura; no telemóvel a fotografia ao
+   alto ocupa pouco mais de metade da largura; deitado, manda a altura do ecrã. */
+.fita-alto { height: min(56svh, 72vw); }
+@media (min-width: 640px) { .fita-alto { height: min(58svh, 62vw); } }
+@media (min-width: 1024px) { .fita-alto { height: min(62vh, 44vw); } }
+@media (pointer: fine) { .fita-viva ul { cursor: grab; } .fita-viva.a-arrastar ul { cursor: grabbing; } }
+.fita-viva.a-arrastar a { pointer-events: none; }
+
 /* Linhas do SplitText: a máscara corta a linha enquanto sobe. */
 .linha-mascara { padding-bottom: 0.08em; margin-bottom: -0.08em; }
 

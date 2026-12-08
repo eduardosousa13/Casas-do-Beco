@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { useTopo } from '../Estrutura';
 import { FaixaComoChegar } from '../ComoChegar';
 import { Aldeia } from '../Aldeia';
+import { FitaViva } from '../Fita';
 import { BrasaoDesenhado, PinoCasa } from '../Marca';
 import { Capela, Linha, Estandarte, FatiasMelancia } from '../desenhos';
 import { Acende, aposAbertura, GRANDE, gsap, ScrollTrigger, TELEFONE, Imagem, Ligacao, Linhas, Revela, semMovimento, useAnimacao } from '../kit';
@@ -176,48 +177,26 @@ function Manifesto() {
   );
 }
 
-const fitaCasa = [fotos.entrada, fotos.cozinha, fotos.quarto, fotos.banho, fotos.escada, fotos.placa];
+const fitaCasa = [
+  { foto: fotos.entrada, legenda: 'Entrada' },
+  { foto: fotos.cozinha, legenda: 'Cozinha' },
+  { foto: fotos.quarto, legenda: 'Quarto' },
+  { foto: fotos.banho, legenda: 'Casa de banho' },
+  { foto: fotos.escada, legenda: 'Escada' },
+  { foto: fotos.placa, legenda: 'Detalhe' },
+];
 
 function ACasa() {
-  const ref = useRef<HTMLElement>(null);
-  useAnimacao(() => {
-    if (semMovimento()) return;
-    const el = ref.current!;
-    const mm = gsap.matchMedia();
-    // Só no computador: a fita de fotografias corre na horizontal enquanto a secção fica presa.
-    mm.add(GRANDE, () => {
-      const pista = el.querySelector<HTMLElement>('[data-pista]')!;
-      const distancia = () => pista.scrollWidth - innerWidth;
-      gsap.to(pista, {
-        x: () => -distancia(), ease: 'none',
-        scrollTrigger: { trigger: el.querySelector('[data-palco]'), start: 'top top', end: () => `+=${distancia()}`, pin: true, scrub: 0.8, invalidateOnRefresh: true },
-      });
-      gsap.utils.toArray<HTMLElement>(el.querySelectorAll('[data-pista] img')).forEach(img =>
-        gsap.fromTo(img, { scale: 1.18 }, { scale: 1, ease: 'none', scrollTrigger: { trigger: el.querySelector('[data-palco]'), start: 'top top', end: () => `+=${distancia()}`, scrub: true } }));
-    });
-  }, { scope: ref });
-
   return (
-    <section ref={ref} className="bg-linho">
-      <div className="contentor grid gap-8 pb-12 pt-24 lg:grid-cols-[1fr_auto] lg:items-end lg:pt-32">
+    <section className="bg-linho pb-24 lg:pb-32">
+      <div className="contentor grid gap-8 pb-10 pt-24 lg:grid-cols-[1fr_auto] lg:items-end lg:pb-14 lg:pt-32">
         <div>
           <Linhas as="h2" className="titulo t-grande">A casa, <em>por dentro.</em></Linhas>
           <p className="corrido mt-6 text-terra/85">Paredes de pedra, cozinha de azulejo e quartos simples, com tudo o que faz falta para uns dias no Ladoeiro.</p>
         </div>
         <Ligacao para="/casa">Ver as fotografias</Ligacao>
       </div>
-      <div data-palco className="overflow-hidden pb-24 lg:flex lg:h-dvh lg:items-center lg:pb-0">
-        <ul data-pista className="flex items-center snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-4 [scrollbar-width:none] sm:px-8 lg:w-max lg:gap-8 lg:overflow-visible lg:px-14 lg:pb-0">
-          {/* Todas à mesma altura e alinhadas; no telemóvel a altura limita-se para a horizontal caber no ecrã. */}
-          {fitaCasa.map(foto => (
-            <li key={foto.nome} className={`relative h-[min(56svh,64vw)] w-auto shrink-0 snap-center overflow-hidden rounded-[2px] bg-palha lg:h-[62vh] ${foto.a > foto.l ? 'aspect-[3/4]' : 'aspect-[4/3]'}`}>
-              <Link to="/casa" aria-label={`${foto.alt}. Ver todas as fotografias da casa`} className="block h-full w-full">
-                <Imagem foto={foto} sizes="(min-width: 1024px) 45vw, 80vw" className="h-full w-full object-cover" />
-              </Link>
-            </li>
-          ))}
-        </ul>
-      </div>
+      <FitaViva itens={fitaCasa} rotulo="Fotografias da casa" />
     </section>
   );
 }
