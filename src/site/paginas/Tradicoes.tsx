@@ -1,6 +1,6 @@
 import { useRef } from 'react';
 import { useTopo } from '../Estrutura';
-import { Estandarte, Melancia } from '../desenhos';
+import { Estandarte, FatiasMelancia, Melancia } from '../desenhos';
 import { Acende, gsap, Imagem, Ligacao, Linhas, Revela, semMovimento, useAnimacao } from '../kit';
 import { fotos } from '../dados';
 
@@ -32,7 +32,7 @@ export default function Tradicoes() {
           <Revela foto={fotos.procissao} sizes="(min-width: 1024px) 42vw, 90vw" className="aspect-[4/5] rounded-[2px]" />
           <div>
             <Estandarte className="mb-8 h-32 w-auto text-oliva" />
-            <Linhas as="h2" className="titulo t-grande">Procissão de <em>Santa Catarina de Sena</em></Linhas>
+            <Linhas as="h2" className="titulo t-grande">Romaria de <em>Santa Catarina de Sena</em></Linhas>
             <Acende className="mt-8 text-[1.2rem] leading-relaxed">
               É o dia em que a aldeia inteira se junta. A imagem de Santa Catarina sai em andor coberto de flores e percorre os caminhos de terra entre os pomares, com o estandarte à frente, o padre, as famílias e quem vem de fora atrás. Não é preciso ser da terra para acompanhar: basta caminhar ao passo da procissão.
             </Acende>
@@ -43,7 +43,7 @@ export default function Tradicoes() {
       <article className="bg-linho py-24 lg:py-36">
         <div className="contentor">
           <div className="grid gap-10 lg:grid-cols-[auto_1fr] lg:items-end lg:gap-16">
-            <Melancia className="h-28 w-auto text-oliva lg:h-36" />
+            <FatiasMelancia fundo="var(--color-linho)" className="h-24 w-auto text-oliva lg:h-32" />
             <div>
               <Linhas as="h2" className="titulo t-grande">Festival <em>da Melancia</em></Linhas>
             </div>
@@ -61,6 +61,7 @@ export default function Tradicoes() {
       <article className="bg-creme pb-40 pt-24 lg:pb-52 lg:pt-36">
         <div className="contentor grid gap-14 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] lg:items-center lg:gap-24">
           <div className="lg:order-2">
+            <Melancia className="mb-8 h-28 w-auto text-oliva lg:h-36" />
             <Linhas as="h2" className="titulo t-grande">A <em>apanha</em></Linhas>
             <Acende className="mt-8 text-[1.2rem] leading-relaxed">
               Antes da festa há o trabalho. A melancia apanha-se à mão, campo a campo, de preferência quando o calor abranda. É um saber passado de geração em geração e uma das imagens mais fortes do verão no Ladoeiro.

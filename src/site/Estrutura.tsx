@@ -1,10 +1,10 @@
 import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { ArrowUpRight, X } from 'lucide-react';
-import { Emblema, EmblemaDesenhado } from './Marca';
+import { Emblema, EmblemaDesenhado, Logo } from './Marca';
 import { Linha } from './desenhos';
 import { GRANDE, TELEFONE, gsap, Imagem, irPara, ligarScrollSuave, paraOTopo, prenderScroll, ScrollTrigger, semMovimento, useSemMovimento } from './kit';
-import { contactos, paginas, telefoneLink } from './dados';
+import { contactos, paginas, paginasMenu, telefoneLink } from './dados';
 import InfoLegal, { type Separador } from './InfoLegal';
 import { aplicarMeta } from './metas';
 
@@ -134,7 +134,7 @@ function Cabecalho({ topo, inicio }: { topo: Topo; inicio: boolean }) {
 function Menu({ aberto, fechar }: { aberto: boolean; fechar: () => void }) {
   const ref = useRef<HTMLDialogElement>(null);
   const [foco, setFoco] = useState(0);
-  const itens = [{ para: '/', nome: 'Início', foto: paginas[0].foto }, ...paginas];
+  const itens = [{ para: '/', nome: 'Início', foto: null }, ...paginasMenu];
 
   useEffect(() => {
     const d = ref.current;
@@ -180,12 +180,24 @@ function Menu({ aberto, fechar }: { aberto: boolean; fechar: () => void }) {
               ))}
             </ul>
           </nav>
-          <div className="relative hidden aspect-[4/5] max-h-[68vh] w-full justify-self-end overflow-hidden rounded-[2px] lg:block lg:w-[80%]">
-            {itens.map((p, i) => (
-              <div key={p.para} className={`absolute inset-0 transition-[opacity,transform] duration-700 ease-(--ease-sai) ${foco === i ? 'scale-100 opacity-100' : 'scale-105 opacity-0'}`}>
-                <Imagem foto={p.foto} sizes="40vw" className="h-full w-full object-cover" />
-              </div>
-            ))}
+          {/* A moldura mede min(34vw, 55vh, 504px) de largura (o contentor para nos 92rem). Uma fotografia deitada enche-a pela altura, por isso o
+              sizes pede a largura proporcional; sem isto o navegador escolhia a versão pequena e ampliava-a. */}
+          <div data-menu-fotos className="relative hidden aspect-[4/5] max-h-[68vh] w-full justify-self-end overflow-hidden rounded-[2px] lg:block lg:w-[80%]">
+            {itens.map((p, i) => {
+              const camada = `absolute inset-0 transition-[opacity,transform] duration-700 ease-(--ease-sai) ${foco === i ? 'scale-100 opacity-100' : 'scale-105 opacity-0'}`;
+              if (i === 0) return (
+                <div key={p.para} aria-hidden className={`${camada} grid place-items-center text-creme`}>
+                  <Logo className="w-[62%]" />
+                </div>
+              );
+              if (!p.foto) return null;
+              const k = Math.max(1, p.foto.l / p.foto.a / 0.8);
+              return (
+                <div key={p.para} className={camada}>
+                  <Imagem foto={p.foto} sizes={`min(${Math.round(34 * k)}vw, ${Math.round(55 * k)}vh, ${Math.round(504 * k)}px)`} className="h-full w-full object-cover" />
+                </div>
+              );
+            })}
           </div>
         </div>
         <div className="flex flex-wrap items-center justify-between gap-4 border-t border-creme/20 py-5 text-sm text-creme/80">
