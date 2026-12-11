@@ -3,7 +3,7 @@ import { gsap, Imagem, semMovimento, useAnimacao } from './kit';
 import { fotos } from './dados';
 
 // A casa por fora, logo a seguir ao Como chegar, a ecrã inteiro.
-// Ao chegar, primeiro desenha-se a janela de portadas verdes, a traço, no fundo escuro (sem fotografia);
+// Ao chegar, primeiro desenha-se a janela de portadas verdes, a traço verde no fundo creme (sem fotografia);
 // quando a janela está toda desenhada, a fotografia nasce dentro dela (as portadas verdadeiras por baixo do traço)
 // e abre-se em círculo a partir da janela até cobrir o ecrã, enquanto o traço se apaga.
 // - Tudo vai com o scroll (scrub), sem prender a página: scroll rápido ou para trás só avança ou recua o desenho.
@@ -11,7 +11,10 @@ import { fotos } from './dados';
 //   sistema de coordenadas: o desenho fica sempre em cima da janela, em qualquer ecrã. O palco cobre o ecrã
 //   (como object-fit: cover) e encosta-se de forma a deixar a janela à vista (ponto focal), sem sair da fotografia.
 const L = 1402, A = 1122;
-const FOCO = { x: 662, y: 268, ecraX: 0.5, ecraY: 0.42 }; // centro da janela e onde deve ficar no ecrã
+// Enquadramento: na horizontal ao centro entre a porta (x 337) e a janela (x 662), para no telemóvel ao alto
+// caberem as duas; na vertical o mais em baixo possível (para se ver a porta inteira) sem a janela ficar por
+// baixo do cabeçalho.
+const FOCO_X = 500, JANELA_TOPO = 188, FOLGA = 28;
 
 // Janela em coordenadas da fotografia (medidas na própria imagem), desenhada como os outros desenhos do site
 // (capela, melancia): poucas secções, cada uma um só traço, que se desenham uma a seguir à outra, pela ordem
@@ -37,8 +40,6 @@ const SECCOES = [
   reguas(PAINEIS[1]),
   // Ferragens: dobradiças, fecho do meio e os dois ferrolhos de baixo.
   'M586 207V221 M586 312V329 M738.5 207V219 M738.5 265V277 M738.5 311V322 M660 269H669 M624 335H627 M702 336H705',
-  // Segura-portadas na parede, um de cada lado.
-  'M523 340V324 M523 331H535 M807 344V328 M807 335H794',
 ];
 // Círculo da revelação, centrado na janela (em % do palco). 9% envolve a janela; 95% cobre a fotografia toda.
 const CENTRO = `${((664 / L) * 100).toFixed(2)}% ${((270 / A) * 100).toFixed(2)}%`;
@@ -54,8 +55,9 @@ export function Janela() {
     const medir = () => {
       const W = s.clientWidth, H = s.clientHeight;
       const k = Math.max(W / L, H / A), w = L * k, h = A * k;
-      const x = Math.min(0, Math.max(W - w, W * FOCO.ecraX - FOCO.x * k));
-      const y = Math.min(0, Math.max(H - h, H * FOCO.ecraY - FOCO.y * k));
+      const cabecalho = document.querySelector('header')?.offsetHeight ?? 64;
+      const x = Math.min(0, Math.max(W - w, W / 2 - FOCO_X * k));
+      const y = Math.min(0, Math.max(H - h, cabecalho + FOLGA - JANELA_TOPO * k));
       Object.assign(p.style, { left: `${x}px`, top: `${y}px`, width: `${w}px`, height: `${h}px`, right: 'auto', bottom: 'auto' });
     };
     medir();
@@ -103,7 +105,7 @@ export function Janela() {
   }, { scope: ref });
 
   return (
-    <section ref={ref} aria-label="A casa por fora" className="relative h-dvh min-h-[20rem] overflow-hidden bg-noite">
+    <section ref={ref} aria-label="A casa por fora" className="relative h-dvh min-h-[20rem] overflow-hidden bg-creme">
       <div ref={palco} className="absolute inset-0">
         <div data-janela-foto className="absolute inset-0">
           <Imagem foto={fotos.fachadaFrente} sizes="(min-aspect-ratio: 1402/1122) 100vw, 125vh"
@@ -112,7 +114,7 @@ export function Janela() {
         {/* Zona da janela: é ela que dá início ao desenho quando entra no ecrã. */}
         <div data-alvo className="pointer-events-none absolute" aria-hidden
           style={{ left: `${(582 / L) * 100}%`, top: `${(188 / A) * 100}%`, width: `${(165 / L) * 100}%`, height: `${(164 / A) * 100}%` }} />
-        <svg data-desenho viewBox={`0 0 ${L} ${A}`} className="absolute inset-0 h-full w-full text-creme" fill="none" stroke="currentColor"
+        <svg data-desenho viewBox={`0 0 ${L} ${A}`} className="absolute inset-0 h-full w-full text-musgo" fill="none" stroke="currentColor"
           strokeWidth={1.6} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
           {SECCOES.map(d => <path key={d} d={d} />)}
         </svg>
