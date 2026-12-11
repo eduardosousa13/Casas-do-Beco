@@ -13,23 +13,36 @@ import { fotos } from './dados';
 const L = 1402, A = 1122;
 const FOCO = { x: 662, y: 268, ecraX: 0.5, ecraY: 0.42 }; // centro da janela e onde deve ficar no ecrã
 
-// Janela em coordenadas da fotografia (medidas na própria imagem).
-const MOLDURA = 'M584 188H740V345H584Z';
-const PARAPEITO = 'M582 345H747V352H582Z';
-const MEIO = 'M664.5 190V344';
-const FOLHAS = ['M589 191H662V342H589Z', 'M667 191H737V342H667Z'];
-const PAINEIS = [{ x1: 600, x2: 655 }, { x1: 675, x2: 726 }];
-const P_Y1 = 201, P_Y2 = 331;
-// Esquadrias: do canto de cada folha ao canto da almofada das réguas.
-const ESQUADRIAS = [
-  'M589 191L600 201', 'M662 191L655 201', 'M589 342L600 331', 'M662 342L655 331',
-  'M667 191L675 201', 'M737 191L726 201', 'M667 342L675 331', 'M737 342L726 331',
-];
+// Janela em coordenadas da fotografia (medidas na própria imagem), desenhada como os outros desenhos do site
+// (capela, melancia): poucas secções, cada uma um só traço, que se desenham uma a seguir à outra, pela ordem
+// em que se constrói a janela.
+const PAINEIS = [{ x1: 600, x2: 655, f1: 589, f2: 662 }, { x1: 675, x2: 726, f1: 667, f2: 737 }];
+const P_Y1 = 201, P_Y2 = 331, F_Y1 = 191, F_Y2 = 342;
 const N_REGUAS = 21;
+const REGUAS = Array.from({ length: N_REGUAS }, (_, i) => +(P_Y1 + ((i + 1) * (P_Y2 - P_Y1)) / (N_REGUAS + 1)).toFixed(1));
+// Almofada das réguas com as esquadrias (do canto da folha ao canto da almofada).
+const almofada = ({ x1, x2, f1, f2 }: typeof PAINEIS[number]) =>
+  `M${x1} ${P_Y1}H${x2}V${P_Y2}H${x1}Z M${f1} ${F_Y1}L${x1} ${P_Y1} M${f2} ${F_Y1}L${x2} ${P_Y1} M${f1} ${F_Y2}L${x1} ${P_Y2} M${f2} ${F_Y2}L${x2} ${P_Y2}`;
+// Réguas de cima para baixo, em zigue-zague, como se faz à mão.
+const reguas = ({ x1, x2 }: typeof PAINEIS[number]) => REGUAS.map((y, i) => (i % 2 ? `M${x2} ${y}H${x1}` : `M${x1} ${y}H${x2}`)).join(' ');
+const SECCOES = [
+  'M582 345H747V352H582Z',                              // parapeito
+  'M584 345V188H740V345',                               // aro
+  'M664.5 190V344',                                     // junta das duas folhas
+  `M${PAINEIS[0].f1} ${F_Y2}V${F_Y1}H${PAINEIS[0].f2}V${F_Y2}Z`, // folha esquerda
+  `M${PAINEIS[1].f2} ${F_Y2}V${F_Y1}H${PAINEIS[1].f1}V${F_Y2}Z`, // folha direita
+  almofada(PAINEIS[0]),
+  almofada(PAINEIS[1]),
+  reguas(PAINEIS[0]),
+  reguas(PAINEIS[1]),
+  // Ferragens: dobradiças, fecho do meio e os dois ferrolhos de baixo.
+  'M586 207V221 M586 312V329 M738.5 207V219 M738.5 265V277 M738.5 311V322 M660 269H669 M624 335H627 M702 336H705',
+  // Segura-portadas na parede, um de cada lado.
+  'M523 340V324 M523 331H535 M807 344V328 M807 335H794',
+];
 // Círculo da revelação, centrado na janela (em % do palco). 9% envolve a janela; 95% cobre a fotografia toda.
 const CENTRO = `${((664 / L) * 100).toFixed(2)}% ${((270 / A) * 100).toFixed(2)}%`;
 const circulo = (r: number) => `circle(${r}% at ${CENTRO})`;
-const REGUAS = Array.from({ length: N_REGUAS }, (_, i) => P_Y1 + ((i + 1) * (P_Y2 - P_Y1)) / (N_REGUAS + 1));
 
 export function Janela() {
   const ref = useRef<HTMLElement>(null);
@@ -72,25 +85,21 @@ export function Janela() {
       desenho.dataset.pronto = '';
       return;
     }
-    const tracos = (s: string) => q(s) as Element[];
-    gsap.set(q('path'), { strokeDasharray: 1, strokeDashoffset: 1 });
     gsap.set(foto, { clipPath: circulo(0) });
     desenho.dataset.pronto = '';
 
-    // Do momento em que a janela entra no ecrã até a secção chegar quase ao topo.
+    // Do momento em que a janela entra no ecrã até a secção chegar quase ao topo. Como no Desenho do kit:
+    // plugin traco, uma secção de cada vez (stagger), scrub 0,8.
     const tl = gsap.timeline({
-      defaults: { ease: 'none' },
-      scrollTrigger: { trigger: q('[data-alvo]')[0], start: 'top 92%', endTrigger: el, end: 'top 12%', scrub: 0.6 },
+      scrollTrigger: { trigger: q('[data-alvo]')[0], start: 'top 92%', endTrigger: el, end: 'top 12%', scrub: 0.8 },
     });
-    tl.to(tracos('[data-t="moldura"]'), { strokeDashoffset: 0, duration: 0.14 }, 0)
-      .to(tracos('[data-t="folha"]'), { strokeDashoffset: 0, duration: 0.14, stagger: 0.03 }, 0.08)
-      .to(tracos('[data-t="painel"], [data-t="esquadria"]'), { strokeDashoffset: 0, duration: 0.1, stagger: 0.01 }, 0.2)
-      .to(tracos('[data-t="regua"]'), { strokeDashoffset: 0, duration: 0.08, stagger: 0.012 }, 0.3)
-      // Janela desenhada: a fotografia enche a janela, depois abre-se em círculo até cobrir o ecrã;
-      // o traço apaga-se em cima da janela verdadeira.
-      .to(foto, { clipPath: circulo(9), duration: 0.08, ease: 'power1.out' }, 0.72)
-      .to(foto, { clipPath: circulo(95), duration: 0.2, ease: 'power2.in' }, 0.8)
-      .to(desenho, { opacity: 0, duration: 0.12 }, 0.84);
+    tl.fromTo(q('[data-desenho] path'), { traco: '0%' }, { traco: '100%', ease: 'none', duration: 0.5, stagger: 0.16 }, 0);
+    const desenhada = tl.duration();
+    // Janela desenhada: a fotografia enche a janela, depois abre-se em círculo até cobrir o ecrã;
+    // o traço apaga-se em cima da janela verdadeira.
+    tl.to(foto, { clipPath: circulo(9), duration: 0.25, ease: 'power1.out' }, desenhada + 0.05)
+      .to(foto, { clipPath: circulo(95), duration: 0.7, ease: 'power2.in' }, '>')
+      .to(desenho, { opacity: 0, duration: 0.4, ease: 'none' }, '<0.1');
   }, { scope: ref });
 
   return (
@@ -104,15 +113,8 @@ export function Janela() {
         <div data-alvo className="pointer-events-none absolute" aria-hidden
           style={{ left: `${(582 / L) * 100}%`, top: `${(188 / A) * 100}%`, width: `${(165 / L) * 100}%`, height: `${(164 / A) * 100}%` }} />
         <svg data-desenho viewBox={`0 0 ${L} ${A}`} className="absolute inset-0 h-full w-full text-creme" fill="none" stroke="currentColor"
-          strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-          {[MOLDURA, PARAPEITO].map(d => <path key={d} d={d} data-t="moldura" pathLength={1} vectorEffect="non-scaling-stroke" />)}
-          <path d={MEIO} data-t="folha" pathLength={1} vectorEffect="non-scaling-stroke" />
-          {FOLHAS.map(d => <path key={d} d={d} data-t="folha" pathLength={1} vectorEffect="non-scaling-stroke" />)}
-          {PAINEIS.map(p => <path key={p.x1} d={`M${p.x1} ${P_Y1}H${p.x2}V${P_Y2}H${p.x1}Z`} data-t="painel" pathLength={1} vectorEffect="non-scaling-stroke" />)}
-          {ESQUADRIAS.map(d => <path key={d} d={d} data-t="esquadria" pathLength={1} vectorEffect="non-scaling-stroke" />)}
-          {REGUAS.flatMap(y => PAINEIS.map(p => (
-            <path key={`${p.x1}-${y}`} d={`M${p.x1} ${y.toFixed(1)}H${p.x2}`} data-t="regua" pathLength={1} vectorEffect="non-scaling-stroke" />
-          )))}
+          strokeWidth={1.6} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+          {SECCOES.map(d => <path key={d} d={d} />)}
         </svg>
       </div>
     </section>
