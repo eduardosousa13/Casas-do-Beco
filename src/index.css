@@ -159,7 +159,6 @@ html.anima [data-acende]:not([data-dividido]) { opacity: 0.16; }
 html.anima [data-revela] { clip-path: inset(100% 0% 0% 0%); }
 html.anima [data-cortina] { clip-path: inset(0% 0% 100% 0%); }
 html.anima [data-pino-entra]:not([data-pronto]) { opacity: 0; }
-html.anima [data-janela-foto] { clip-path: circle(0% at 47% 24%); }
 
 /* Fita viva das fotografias da casa (página inicial). Todas à mesma altura; no telemóvel a fotografia ao
    alto ocupa pouco mais de metade da largura; deitado, manda a altura do ecrã. */

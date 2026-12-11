@@ -4,8 +4,9 @@ import { fotos } from './dados';
 
 // A casa por fora, logo a seguir ao Como chegar, a ecrã inteiro.
 // Ao chegar, primeiro desenha-se a janela de portadas verdes, a traço verde no fundo creme (sem fotografia);
-// quando a janela está toda desenhada, a fotografia nasce dentro dela (as portadas verdadeiras por baixo do traço)
-// e abre-se em círculo a partir da janela até cobrir o ecrã, enquanto o traço se apaga.
+// quando a janela está toda desenhada, a fotografia revela-se como numa câmara escura: o véu creme por cima
+// dela desvanece enquanto a imagem (com o desenho, que fica sempre em cima da janela) assenta, a afastar-se de
+// um pouco perto (centrada na janela) para o tamanho normal; o traço apaga-se a meio.
 // - Tudo vai com o scroll (scrub), sem prender a página: scroll rápido ou para trás só avança ou recua o desenho.
 // - A fotografia e o desenho estão no mesmo "palco", do tamanho exato da fotografia (1402 × 1122) e com o mesmo
 //   sistema de coordenadas: o desenho fica sempre em cima da janela, em qualquer ecrã. O palco cobre o ecrã
@@ -41,9 +42,9 @@ const SECCOES = [
   // Ferragens: dobradiças, fecho do meio e os dois ferrolhos de baixo.
   'M586 207V221 M586 312V329 M738.5 207V219 M738.5 265V277 M738.5 311V322 M660 269H669 M624 335H627 M702 336H705',
 ];
-// Círculo da revelação, centrado na janela (em % do palco). 9% envolve a janela; 95% cobre a fotografia toda.
-const CENTRO = `${((664 / L) * 100).toFixed(2)}% ${((270 / A) * 100).toFixed(2)}%`;
-const circulo = (r: number) => `circle(${r}% at ${CENTRO})`;
+// Aproximação inicial, centrada na janela (em % do palco).
+const PERTO = 1.12;
+const ORIGEM = `${((664 / L) * 100).toFixed(2)}% ${((268 / A) * 100).toFixed(2)}%`;
 
 export function Janela() {
   const ref = useRef<HTMLElement>(null);
@@ -64,7 +65,7 @@ export function Janela() {
     const ro = new ResizeObserver(medir);
     ro.observe(s);
     // Descodificar a fotografia com antecedência (ecrã e meio antes): descodificá-la só quando o círculo a
-    // mostra custava 130–170 ms nesse fotograma e podia dar um soluço a meio do scroll.
+    // revela custava 130–170 ms nesse fotograma e podia dar um soluço a meio do scroll.
     const img = s.querySelector('img')!;
     const io = new IntersectionObserver(([e]) => {
       if (!e.isIntersecting) return;
@@ -79,15 +80,13 @@ export function Janela() {
   useAnimacao(() => {
     const el = ref.current!;
     const q = gsap.utils.selector(el);
-    const foto = q('[data-janela-foto]')[0] as HTMLElement;
-    const desenho = q("[data-desenho]")[0] as unknown as SVGElement;
+        const desenho = q("[data-desenho]")[0] as unknown as SVGElement;
     if (semMovimento()) {
-      gsap.set(foto, { clipPath: 'none' });
+      gsap.set(q('[data-veu]'), { opacity: 0 });
       gsap.set(desenho, { opacity: 0 });
       desenho.dataset.pronto = '';
       return;
     }
-    gsap.set(foto, { clipPath: circulo(0) });
     desenho.dataset.pronto = '';
 
     // Do momento em que a janela entra no ecrã até a secção chegar quase ao topo. Como no Desenho do kit:
@@ -97,11 +96,12 @@ export function Janela() {
     });
     tl.fromTo(q('[data-desenho] path'), { traco: '0%' }, { traco: '100%', ease: 'none', duration: 0.5, stagger: 0.16 }, 0);
     const desenhada = tl.duration();
-    // Janela desenhada: a fotografia enche a janela, depois abre-se em círculo até cobrir o ecrã;
-    // o traço apaga-se em cima da janela verdadeira.
-    tl.to(foto, { clipPath: circulo(9), duration: 0.25, ease: 'power1.out' }, desenhada + 0.05)
-      .to(foto, { clipPath: circulo(95), duration: 0.7, ease: 'power2.in' }, '>')
-      .to(desenho, { opacity: 0, duration: 0.4, ease: 'none' }, '<0.1');
+    // Janela desenhada: o véu desvanece, a imagem assenta e o traço apaga-se a meio.
+    tl.to(q('[data-veu]'), { opacity: 0, duration: 0.9, ease: 'sine.inOut' }, desenhada + 0.05)
+      .to(desenho, { opacity: 0, duration: 0.45, ease: 'none' }, desenhada + 0.4);
+    // A aproximação acompanha o desenho todo e assenta com o véu (desenho e fotografia mexem-se juntos).
+    gsap.set(palco.current, { transformOrigin: ORIGEM });
+    tl.fromTo(palco.current, { scale: PERTO }, { scale: 1, duration: tl.duration(), ease: 'power2.inOut' }, 0);
   }, { scope: ref });
 
   return (
@@ -111,6 +111,8 @@ export function Janela() {
           <Imagem foto={fotos.fachadaFrente} sizes="(min-aspect-ratio: 1402/1122) 100vw, 125vh"
             className="h-full w-full object-cover" style={{ objectPosition: '47% 24%' }} />
         </div>
+        {/* Véu creme por cima da fotografia. */}
+        <div data-veu className="absolute inset-0 bg-creme" aria-hidden />
         {/* Zona da janela: é ela que dá início ao desenho quando entra no ecrã. */}
         <div data-alvo className="pointer-events-none absolute" aria-hidden
           style={{ left: `${(582 / L) * 100}%`, top: `${(188 / A) * 100}%`, width: `${(165 / L) * 100}%`, height: `${(164 / A) * 100}%` }} />
