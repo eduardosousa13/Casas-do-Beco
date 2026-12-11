@@ -4,6 +4,7 @@ import { useTopo } from '../Estrutura';
 import { FaixaComoChegar } from '../ComoChegar';
 import { Aldeia } from '../Aldeia';
 import { FitaViva } from '../Fita';
+import { Janela } from '../Janela';
 import { BrasaoDesenhado, PinoCasa } from '../Marca';
 import { Capela, Linha, Estandarte, FatiasMelancia } from '../desenhos';
 import { Acende, aposAbertura, GRANDE, gsap, ScrollTrigger, TELEFONE, Imagem, Ligacao, Linhas, Revela, semMovimento, useAnimacao } from '../kit';
@@ -18,6 +19,7 @@ export default function Inicio() {
       <Manifesto />
       <Aldeia />
       <FaixaComoChegar />
+      <Janela />
       <ACasa />
       <OMapa />
       <AsTradicoes />
