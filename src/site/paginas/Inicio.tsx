@@ -7,9 +7,8 @@ import { FitaViva } from '../Fita';
 import { Janela } from '../Janela';
 import { BrasaoDesenhado, PinoCasa } from '../Marca';
 import { Capela, Linha, Estandarte, FatiasMelancia } from '../desenhos';
-import { Acende, aposAbertura, GRANDE, gsap, ScrollTrigger, TELEFONE, Imagem, Ligacao, Linhas, Revela, semMovimento, useAnimacao } from '../kit';
+import { Acende, GRANDE, gsap, ScrollTrigger, TELEFONE, Imagem, Ligacao, Linhas, Revela, semMovimento, useAnimacao } from '../kit';
 import { fotos, pontos } from '../dados';
-import { cheio, emblema, TRANSFORMA, VISTA } from '../logotipo';
 
 export default function Inicio() {
   useTopo('escuro');
@@ -28,131 +27,85 @@ export default function Inicio() {
   );
 }
 
-// O logótipo em partes: emblema, letras uma a uma e réguas, para cada parte sair à sua maneira.
-function LogoPartes({ className = '' }: { className?: string }) {
-  return (
-    <svg viewBox={VISTA} className={className} role="img" aria-label="Casas do Beco, Ladoeiro" fill="currentColor" overflow="visible">
-      {/* Contorno do arco, escondido: só aparece no telemóvel, quando o scroll desenha o logótipo ao contrário. */}
-      <g data-contorno opacity={0} transform={TRANSFORMA} fill="none" stroke="currentColor" strokeWidth={22} strokeLinejoin="round">
-        {emblema.map((d, i) => <path key={i} d={d} />)}
-      </g>
-      <g data-emblema><g transform={TRANSFORMA}>{cheio.slice(0, 20).map((d, i) => <path key={i} d={d} />)}</g></g>
-      {cheio.slice(20, 39).map((d, i) => <g key={i} data-letra><g transform={TRANSFORMA}><path d={d} /></g></g>)}
-      <g data-reguas>{cheio.slice(39).map((d, i) => <g key={i} transform={TRANSFORMA}><path d={d} /></g>)}</g>
-    </svg>
-  );
-}
-
-// Para onde o emblema tem de ir: o emblema do cabeçalho. Mede-se sem transformações (offsets e o pai fixo).
-function voo(logo: HTMLElement) {
-  const alvo = document.querySelector('[data-emblema-topo] svg')!.getBoundingClientRect();
-  const caixa = logo.parentElement!.getBoundingClientRect();
-  const w = logo.offsetWidth, h = logo.offsetHeight;
-  const cx = (391 + 441 / 2 - 190) / 870 * w, cy = (143 + 558 / 2 - 130) / 940 * h;
-  const ex = caixa.left + caixa.width / 2 - w / 2 + cx, ey = caixa.top + caixa.height / 2 - h / 2 + cy;
-  return { origem: `${cx}px ${cy}px`, x: alvo.left + alvo.width / 2 - ex, y: alvo.top + alvo.height / 2 - ey, escala: alvo.height / (558 / 940 * h) };
-}
-
-// O logótipo da abertura acaba exatamente aqui: mesmo tamanho, mesma posição, mesma cor.
+// A hero: a pintura completamente parada (sem zoom, sem véu, sem quadro, em todos os dispositivos) e o logótipo
+// grande, que é o link do cabeçalho (LogoVoo, em Estrutura.tsx), a voar para o lugar do emblema do topo.
+// No computador e no tablet a hero fica presa 80% do ecrã (h-[180dvh] com o interior sticky) enquanto o logótipo
+// voa, e depois sobe; no telemóvel sobe logo com a página. Em ambos, a pintura só se mexe porque a página sobe.
 function Capa() {
   const ref = useRef<HTMLElement>(null);
-  // Telemóvel: a altura da hero fica presa em píxeis à altura do ecrã quando a página abre. No Chrome do iPhone
-  // (e em alguns Android) as unidades svh/dvh acompanham a barra do navegador a aparecer e a desaparecer em cada
-  // mudança de sentido do scroll; a hero mudava de altura e a pintura (object-cover) e o logótipo saltavam.
-  // Só volta a medir quando a largura muda (rodar o telemóvel), nunca por causa da barra.
+  // A altura do ecrã fica presa em píxeis quando a página abre (no :root, porque o logótipo fixo do cabeçalho
+  // também a usa para se centrar). No Chrome do iPhone (e em alguns Android) as unidades svh/dvh acompanham a
+  // barra do navegador a aparecer e a desaparecer em cada mudança de sentido do scroll; a hero mudava de altura
+  // e a pintura (object-cover) e o logótipo saltavam. Só volta a medir quando a largura muda (rodar o telemóvel).
   useEffect(() => {
-    const el = ref.current!;
+    const raiz = document.documentElement;
     let largura = 0;
     const fixar = () => {
       if (innerWidth === largura) return;
+      const primeira = largura === 0;
       largura = innerWidth;
-      el.style.setProperty('--capa-altura', `${innerHeight}px`);
+      raiz.style.setProperty('--capa-altura', `${innerHeight}px`);
+      // Ao rodar, o logótipo em repouso mudou de sítio: o voo tem de ser medido outra vez. Na primeira medição
+      // não, porque quem recalcula no arranque é a fila do useAnimacao (e por baixo da abertura não se pode).
+      if (!primeira) ScrollTrigger.refresh();
     };
     fixar();
     addEventListener('resize', fixar);
-    return () => { removeEventListener('resize', fixar); el.style.removeProperty('--capa-altura'); };
+    return () => { removeEventListener('resize', fixar); raiz.style.removeProperty('--capa-altura'); };
   }, []);
   useAnimacao(() => {
     const el = ref.current!;
-    const q = gsap.utils.selector(el);
-    if (semMovimento()) return;
+    const logo = document.querySelector<HTMLElement>('[data-logo-voo]');
+    if (!logo) return;
+    const ql = gsap.utils.selector(logo);
 
-    // Entrada: a pintura assenta depois de a abertura acabar.
-    const parar = aposAbertura(() => {
-      gsap.fromTo(q('[data-fundo]'), { scale: 1.1 }, { scale: 1, duration: 2.6, ease: 'expo.out' });
-    });
+    // Onde o emblema tem de acabar: centrado no cabeçalho (64 px de altura), com 40 px de altura, como o emblema
+    // das outras páginas. offsetLeft/Top/Height ignoram o transform, por isso a conta é sempre a partir do
+    // repouso (grande, no meio da hero).
+    const fim = () => {
+      const s = 40 / logo.offsetHeight;
+      return {
+        x: document.documentElement.clientWidth / 2 - (logo.offsetLeft + logo.offsetWidth / 2),
+        y: 32 - (logo.offsetTop + logo.offsetHeight / 2),
+        s,
+      };
+    };
+
+    // Sem movimento: dois estados, sem animação. Grande enquanto a hero está à vista, pequeno (só o emblema)
+    // a partir de um quarto do ecrã de scroll.
+    if (semMovimento()) {
+      const pequeno = (sim: boolean) => {
+        const f = fim();
+        gsap.set(logo, sim ? { x: f.x, y: f.y, scale: f.s, transformOrigin: '50% 50%' } : { x: 0, y: 0, scale: 1 });
+        gsap.set(ql('[data-letra], [data-reguas]'), { opacity: sim ? 0 : 1 });
+      };
+      ScrollTrigger.create({ start: () => innerHeight * 0.25, end: 'max', invalidateOnRefresh: true,
+        onToggle: st => pequeno(st.isActive), onRefresh: st => pequeno(st.isActive) });
+      return;
+    }
 
     const mm = gsap.matchMedia();
     mm.add({ grande: GRANDE, telefone: TELEFONE, todos: 'all' }, ctx => {
       const { grande, telefone } = ctx.conditions!;
-
-      // Telemóvel: nada preso ao dedo. A hero tem a altura do ecrã e sobe com a página, o logótipo com ela,
-      // a desfazer-se ao contrário da abertura: as letras sobem e somem, as réguas recolhem, o cheio do arco dá
-      // lugar ao contorno e o contorno apaga-se traço a traço. Tudo segue o scroll e acaba quando o topo do
-      // logótipo está a 16px da barra do cabeçalho (64px), por isso nunca passa por baixo do Menu nem do Reservar;
-      // no fim a opacidade do logótipo também chega a zero, por segurança. Só o contorno obriga a repintar (13
-      // traços, com o comprimento já calculado pelo plugin traco); o resto é opacidade e transformações.
-      // Quando o logótipo acaba de desaparecer, o emblema do topo entra com um fade curto (corre sozinho, por
-      // isso um scroll rápido ou lento vê o mesmo, e nunca há dois emblemas).
-      if (telefone) {
-        const logo = q('[data-logo]')[0] as HTMLElement;
-        const topo = document.querySelector('[data-emblema-topo]');
-        gsap.set(topo, { opacity: 0 });
-        const mostrar = (v: boolean) => gsap.to(topo, { opacity: v ? 1 : 0, duration: v ? 0.45 : 0.25, ease: 'power2.out', overwrite: true });
-        // Distância de scroll até o topo do logótipo chegar aos 80px (medida com a página no topo: a hero começa em 0).
-        const percurso = () => Math.max(1, logo.getBoundingClientRect().top + scrollY - 80);
-        gsap.timeline({ defaults: { ease: 'none' }, scrollTrigger: { trigger: el, start: 'top top', end: () => `+=${percurso()}`, scrub: true,
-          invalidateOnRefresh: true, onLeave: () => mostrar(true), onEnterBack: () => mostrar(false) } })
-          .to(q('[data-letra]'), { y: -40, opacity: 0, duration: 0.25, stagger: { amount: 0.12 } }, 0)
-          .to(q('[data-reguas]'), { scaleX: 0, transformOrigin: '50% 50%', duration: 0.3 }, 0)
-          .to(q('[data-contorno]'), { opacity: 1, duration: 0.08 }, 0.12)
-          .to(q('[data-emblema]'), { opacity: 0, duration: 0.25 }, 0.12)
-          .fromTo(q('[data-contorno] path'), { traco: '100%' }, { traco: '0%', duration: 0.5, stagger: { amount: 0.18, from: 'end' } }, 0.32)
-          .to(logo, { opacity: 0, duration: 0.12 }, 0.88);
-        return;
-      }
-
-      const scrub = grande ? 0.6 : true;
-
-      // A pintura aproxima-se e escurece durante toda a hero.
-      gsap.timeline({ scrollTrigger: { trigger: el, start: 'top top', end: 'bottom top', scrub } })
-        .to(q('[data-fundo]'), { scale: 1.14, ease: 'none' }, 0)
-        .to(q('[data-veu]'), { opacity: 0.55, ease: 'none' }, 0);
-
-      // Saída (enquanto a hero está presa, 80% do ecrã): as réguas recolhem, as letras sobem uma a uma e o
-      // emblema segue sozinho até ao lugar exato do emblema do cabeçalho, onde troca com ele; no computador a
-      // pintura encolhe para um quadro sobre o creme. Só posição, tamanho e opacidade: o compositor faz o voo.
-      const logos = q('[data-logo]') as HTMLElement[];
-      const tl = gsap.timeline({ scrollTrigger: { trigger: el, start: 'top top', end: () => `+=${innerHeight * 0.8}`, scrub, invalidateOnRefresh: true } });
-      tl.to(q('[data-reguas]'), { scaleX: 0, transformOrigin: '50% 50%', duration: 0.3, ease: 'power2.in' }, 0)
-        .to(q('[data-letra]'), { y: -50, opacity: 0, duration: 0.25, stagger: 0.012, ease: 'power2.in' }, 0)
-        .to(logos, {
-          x: () => voo(logos[0]).x, y: () => voo(logos[0]).y, scale: () => voo(logos[0]).escala,
-          transformOrigin: () => voo(logos[0]).origem, duration: 0.8, ease: 'power2.inOut',
-        }, 0.2)
-        .fromTo(document.querySelector('[data-emblema-topo]'), { opacity: 0 }, { opacity: 1, duration: 0.001 }, 1)
-        .set(logos, { opacity: 0 }, 1);
-      if (grande) tl.to(q('[data-quadro]'), { scale: 0.8, duration: 1, ease: 'power2.inOut' }, 0);
+      // Distância do voo: no computador e no tablet, os 80% do ecrã em que a hero está presa; no telemóvel, 65%,
+      // para o logótipo chegar ao topo bem antes de a pintura acabar de passar (por cima do creme não se veria).
+      const percurso = () => innerHeight * (telefone ? 0.65 : 0.8);
+      // A saída é a de sempre: as réguas recolhem, as letras sobem uma a uma e somem, e o emblema segue até ao
+      // lugar do emblema do cabeçalho. Só transform e opacidade: o compositor faz o voo.
+      gsap.timeline({ scrollTrigger: { trigger: el, start: 'top top', end: () => `+=${percurso()}`, scrub: grande ? 0.6 : true, invalidateOnRefresh: true } })
+        .to(ql('[data-reguas]'), { scaleX: 0, transformOrigin: '50% 50%', duration: 0.3, ease: 'power2.in' }, 0)
+        .to(ql('[data-letra]'), { y: -50, opacity: 0, duration: 0.25, stagger: 0.012, ease: 'power2.in' }, 0)
+        .to(logo, { x: () => fim().x, y: () => fim().y, scale: () => fim().s, transformOrigin: '50% 50%', duration: 0.8, ease: 'power2.inOut' }, 0.2);
     });
-    return parar;
+    return () => mm.revert();
   }, { scope: ref });
 
   return (
     <section ref={ref} data-capa className="relative h-[180dvh] telefone:h-[var(--capa-altura,100svh)]" aria-label="Início">
       <h1 className="sr-only">Casas do Beco, alojamento local no Ladoeiro, Idanha-a-Nova</h1>
-      <div className="sticky top-0 h-dvh overflow-hidden bg-creme text-cal telefone:relative telefone:h-full">
-        <div data-quadro className="absolute inset-0 overflow-hidden bg-noite will-change-transform">
-          <div data-fundo className="absolute inset-0 will-change-transform">
-            <Imagem foto={fotos.hero} prioridade sizes="100vw" className="h-full w-full object-cover" />
-          </div>
-          <div className="absolute inset-0 bg-[radial-gradient(ellipse_46%_44%_at_50%_45%,rgb(38_50_31/0.62),rgb(38_50_31/0.2)_70%,transparent),linear-gradient(to_bottom,rgb(38_50_31/0.4),transparent_28%,transparent_60%,rgb(38_50_31/0.45))]" />
-          <div data-veu className="absolute inset-0 bg-noite opacity-0" />
-        </div>
-        <div className="absolute inset-0 grid place-items-center">
-          <div data-logo className="will-change-transform">
-            <LogoPartes className="block h-auto w-[min(62vw,20rem,42svh)]" />
-          </div>
-        </div>
+      <div className="sticky top-0 h-dvh overflow-hidden bg-noite telefone:relative telefone:h-full">
+        <Imagem foto={fotos.hero} prioridade sizes="100vw" className="absolute inset-0 h-full w-full object-cover" />
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_46%_44%_at_50%_45%,rgb(38_50_31/0.62),rgb(38_50_31/0.2)_70%,transparent),linear-gradient(to_bottom,rgb(38_50_31/0.4),transparent_28%,transparent_60%,rgb(38_50_31/0.45))]" />
       </div>
     </section>
   );
