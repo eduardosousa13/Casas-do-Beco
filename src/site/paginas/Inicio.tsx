@@ -4,6 +4,7 @@ import { useTopo } from '../Estrutura';
 import { FaixaComoChegar } from '../ComoChegar';
 import { Aldeia } from '../Aldeia';
 import { FitaViva } from '../Fita';
+import { Janela } from '../Janela';
 import { BrasaoDesenhado, PinoCasa } from '../Marca';
 import { Capela, Linha, Estandarte, FatiasMelancia } from '../desenhos';
 import { Acende, aposAbertura, GRANDE, gsap, ScrollTrigger, TELEFONE, Imagem, Ligacao, Linhas, Revela, semMovimento, useAnimacao } from '../kit';
@@ -18,6 +19,7 @@ export default function Inicio() {
       <Manifesto />
       <Aldeia />
       <FaixaComoChegar />
+      <Janela />
       <ACasa />
       <OMapa />
       <AsTradicoes />
@@ -294,7 +296,7 @@ function Reservar() {
   return (
     <section ref={ref} className="relative bg-creme">
       <div data-janela className="relative min-h-dvh overflow-hidden bg-noite text-creme">
-        <Imagem foto={fotos.fachadaFrente} sizes="(max-aspect-ratio: 5/4) 125vh, 100vw" className="absolute inset-0 h-full w-full object-cover" style={{ transformOrigin: '20% 62%' }} />
+        <Imagem foto={fotos.fachada} sizes="(max-aspect-ratio: 5/4) 125vh, 100vw" className="absolute inset-0 h-full w-full object-cover" style={{ transformOrigin: '22% 65%' }} />
         <div className="absolute inset-0 bg-[linear-gradient(to_top,rgb(38_50_31/0.85),rgb(38_50_31/0.25)_55%,rgb(38_50_31/0.35))]" />
         <div className="contentor relative flex min-h-dvh flex-col justify-end gap-10 pb-14 pt-32 lg:pb-20">
           <Linhas as="h2" className="titulo t-gigante max-w-[11ch]">Fique <em>no Beco.</em></Linhas>
