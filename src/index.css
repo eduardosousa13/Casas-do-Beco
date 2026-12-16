@@ -168,6 +168,17 @@ html.anima [data-pino-entra]:not([data-pronto]) { opacity: 0; }
 @media (pointer: fine) { .fita-viva ul { cursor: grab; } .fita-viva.a-arrastar ul { cursor: grabbing; } }
 .fita-viva.a-arrastar a { pointer-events: none; }
 
+/* Brasão do Manifesto (página inicial): centrado na faixa livre à sua volta, medida em linhas verticais.
+   Com o texto ao lado (lg), a faixa vai da lateral do ecrã até ao início do texto, por isso a coluna estica-se
+   para a esquerda até ao ecrã (--l = margem do contentor) e para a direita até ao texto (o gap de 5rem).
+   Empilhado (telemóvel e tablet ao alto), não há texto ao lado: fica centrado entre as laterais do ecrã.
+   100cqw é a largura da secção (container-type), sem a barra de scroll; os paddings repetem os do .contentor. */
+.brasao-faixa { display: flex; justify-content: center; }
+@media (min-width: 1024px) {
+  .brasao-faixa { --pad: 2rem; --l: max(var(--pad), (100cqw - 92rem) / 2 + var(--pad)); margin-left: calc(-1 * var(--l)); margin-right: -5rem; }
+}
+@media (min-width: 1280px) { .brasao-faixa { --pad: 3.5rem; } }
+
 /* Linhas do SplitText: a máscara corta a linha enquanto sobe. */
 .linha-mascara { padding-bottom: 0.08em; margin-bottom: -0.08em; }
 

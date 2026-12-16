@@ -160,9 +160,9 @@ function Capa() {
 
 function Manifesto() {
   return (
-    <section className="bg-creme py-24 lg:py-40">
+    <section className="bg-creme py-24 [container-type:inline-size] lg:py-40">
       <div className="contentor grid gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,2.4fr)] lg:gap-20">
-        <div className="lg:sticky lg:top-32 lg:self-start">
+        <div className="brasao-faixa lg:sticky lg:top-32 lg:self-start">
           <BrasaoDesenhado className="h-40 w-auto text-oliva lg:h-72" />
         </div>
         <div>

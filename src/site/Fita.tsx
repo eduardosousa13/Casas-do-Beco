@@ -6,8 +6,8 @@ import type { Foto } from './dados';
 
 // Fita viva: as fotografias da casa passam devagar, sem fim, da direita para a esquerda. O scroll da página
 // empurra-a (para baixo acelera para a esquerda, para cima volta para trás), e o dedo, o rato e o trackpad
-// agarram-na e atiram-na com impulso. Ao passar o rato por cima ela abranda até parar, para se ver a
-// fotografia com calma. Só anda enquanto está no ecrã, e só mexe num transform: o resto da página não sente.
+// agarram-na e atiram-na com impulso. Passar o rato por cima não a pára (pedido do Eduardo, 16/12/2026):
+// só pára enquanto está agarrada ou quando o teclado entra nela. Só anda enquanto está no ecrã, e só mexe num transform: o resto da página não sente.
 // Nada fica preso ao scroll: a secção passa como as outras.
 const VELOCIDADE = 72; // px por segundo, em repouso
 const EMPURRAO = 0.55; // quanto da distância do scroll da página passa para a fita
@@ -26,11 +26,11 @@ export function FitaViva({ itens, rotulo }: { itens: { foto: Foto; legenda: stri
     let x = 0;          // deslocamento atual (px, negativo = para a esquerda)
     let volta = 1;      // largura de uma volta (um conjunto de fotografias + o espaço até ao seguinte)
     let v = VELOCIDADE; // velocidade atual (px/s, positiva = para a esquerda)
-    let ritmo = 1;      // 1 = anda, 0 = parada (por cima do rato, a meio de um toque, botão de pausa)
+    let ritmo = 1;      // 1 = anda, 0 = parada (a meio de um toque, foco do teclado, botão de pausa)
     let extra = 0;      // empurrão do scroll da página ainda por gastar (px)
     let ultimoY = scrollY;
     let aVer = false;
-    let porCima = false;
+    let comTeclado = false;
 
     const medir = () => {
       const lis = ul.children as HTMLCollectionOf<HTMLElement>;
@@ -84,10 +84,9 @@ export function FitaViva({ itens, rotulo }: { itens: { foto: Foto; legenda: stri
       pintar();
     };
 
-    const entra = (e: PointerEvent) => { if (e.pointerType === 'mouse') porCima = true; };
-    const sai = (e: PointerEvent) => { if (e.pointerType === 'mouse') porCima = false; };
-    const foco = () => { porCima = true; };
-    const semFoco = () => { porCima = el.matches(':hover'); };
+    // Só o foco do teclado (:focus-visible) a pára; o clique do rato num link também dá foco e não deve contar.
+    const foco = () => { comTeclado = !!el.querySelector(':focus-visible'); };
+    const semFoco = () => { comTeclado = false; };
     const aoScroll = () => {
       const y = scrollY;
       if (aVer && !quieto) extra += (y - ultimoY) * EMPURRAO;
@@ -97,7 +96,7 @@ export function FitaViva({ itens, rotulo }: { itens: { foto: Foto; legenda: stri
     const tique = (_t: number, dtMs: number) => {
       const dt = Math.min(dtMs, 64) / 1000;
       if (id === -1 || !arrastou) {
-        const parar = quieto || porCima || paradaRef.current || id !== -1;
+        const parar = quieto || comTeclado || paradaRef.current || id !== -1;
         ritmo += ((parar ? 0 : 1) - ritmo) * Math.min(1, dt * 3);
         // O impulso de um arrasto apaga-se aos poucos até à velocidade de repouso.
         const repouso = VELOCIDADE * ritmo;
@@ -127,8 +126,6 @@ export function FitaViva({ itens, rotulo }: { itens: { foto: Foto; legenda: stri
     ul.addEventListener('pointercancel', cima);
     ul.addEventListener('click', clique, true);
     ul.addEventListener('wheel', roda, { passive: false });
-    el.addEventListener('pointerenter', entra);
-    el.addEventListener('pointerleave', sai);
     el.addEventListener('focusin', foco);
     el.addEventListener('focusout', semFoco);
     return () => {
@@ -141,8 +138,6 @@ export function FitaViva({ itens, rotulo }: { itens: { foto: Foto; legenda: stri
       ul.removeEventListener('pointercancel', cima);
       ul.removeEventListener('click', clique, true);
       ul.removeEventListener('wheel', roda);
-      el.removeEventListener('pointerenter', entra);
-      el.removeEventListener('pointerleave', sai);
       el.removeEventListener('focusin', foco);
       el.removeEventListener('focusout', semFoco);
     };
