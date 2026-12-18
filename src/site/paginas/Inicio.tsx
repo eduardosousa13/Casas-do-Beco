@@ -7,7 +7,7 @@ import { FitaViva } from '../Fita';
 import { Janela } from '../Janela';
 import { BrasaoDesenhado, PinoCasa } from '../Marca';
 import { Capela, Linha, Estandarte, FatiasMelancia } from '../desenhos';
-import { Acende, gsap, ScrollTrigger, TELEFONE, Imagem, Ligacao, Linhas, Revela, semMovimento, useAnimacao } from '../kit';
+import { Acende, gsap, ScrollTrigger, Imagem, Ligacao, Linhas, Revela, semMovimento, useAnimacao } from '../kit';
 import { fotos, pontos } from '../dados';
 
 export default function Inicio() {
@@ -29,8 +29,7 @@ export default function Inicio() {
 
 // A hero: a pintura completamente parada (sem zoom, sem véu, sem quadro, em todos os dispositivos) e o logótipo
 // grande, que é o link do cabeçalho (LogoVoo, em Estrutura.tsx), a voar para o lugar do emblema do topo.
-// No computador e no tablet a hero fica presa 80% do ecrã (h-[180dvh] com o interior sticky) enquanto o logótipo
-// voa, e depois sobe; no telemóvel sobe logo com a página. Em ambos, a pintura só se mexe porque a página sobe.
+// A hero tem um ecrã de altura e sobe com a página em todos os dispositivos; a pintura só se mexe porque a página sobe.
 function Capa() {
   const ref = useRef<HTMLElement>(null);
   // A altura do ecrã fica presa em píxeis quando a página abre (no :root, porque o logótipo fixo do cabeçalho
@@ -71,27 +70,21 @@ function Capa() {
       return;
     }
 
-    const mm = gsap.matchMedia();
-    mm.add({ telefone: TELEFONE, todos: 'all' }, ctx => {
-      const { telefone } = ctx.conditions!;
-      // Distância do voo: no computador e no tablet, os 80% do ecrã em que a hero está presa; no telemóvel, 65%,
-      // para o logótipo chegar ao topo bem antes de a pintura acabar de passar (por cima do creme não se veria).
-      const percurso = () => innerHeight * (telefone ? 0.65 : 0.8);
-      // Tudo preso ao scroll, sem atraso (scrub: true) e sem acelerar nem travar (ease none no voo): cada píxel de
-      // scroll mexe o logótipo na mesma medida, desde o primeiro. As réguas recolhem e as letras sobem uma a uma
-      // e somem no primeiro terço; o emblema muda de tamanho e de sítio (--k) durante o percurso todo.
-      gsap.timeline({ scrollTrigger: { trigger: el, start: 'top top', end: () => `+=${percurso()}`, scrub: true, invalidateOnRefresh: true } })
-        .to(ql('[data-reguas]'), { scaleX: 0, transformOrigin: '50% 50%', duration: 0.3, ease: 'power1.in' }, 0)
-        .to(ql('[data-letra]'), { y: -50, opacity: 0, duration: 0.25, stagger: 0.008, ease: 'power1.in' }, 0)
-        .fromTo(logo, { '--k': 0 }, { '--k': 1, duration: 1, ease: 'none' }, 0);
-    });
-    return () => mm.revert();
+    // Tudo preso ao scroll, sem atraso (scrub: true) e sem acelerar nem travar (ease none no voo): cada píxel de
+    // scroll mexe o logótipo na mesma medida, desde o primeiro. As réguas recolhem e as letras sobem uma a uma e
+    // somem no primeiro terço; o emblema muda de tamanho e de sítio (--k) durante o percurso todo, 65% do ecrã,
+    // para chegar ao cabeçalho bem antes de a pintura acabar de passar (por cima do creme não se veria).
+    gsap.timeline({ scrollTrigger: { trigger: el, start: 'top top', end: () => `+=${innerHeight * 0.65}`, scrub: true, invalidateOnRefresh: true } })
+      .to(ql('[data-reguas]'), { scaleX: 0, transformOrigin: '50% 50%', duration: 0.3, ease: 'power1.in' }, 0)
+      .to(ql('[data-letra]'), { y: -50, opacity: 0, duration: 0.25, stagger: 0.008, ease: 'power1.in' }, 0)
+      .fromTo(logo, { '--k': 0 }, { '--k': 1, duration: 1, ease: 'none' }, 0);
   }, { scope: ref });
 
   return (
-    <section ref={ref} data-capa className="relative h-[180dvh] telefone:h-[var(--capa-altura,100svh)]" aria-label="Início">
+    <section ref={ref} data-capa className="relative h-[var(--capa-altura,100svh)]" aria-label="Início">
       <h1 className="sr-only">Casas do Beco, alojamento local no Ladoeiro, Idanha-a-Nova</h1>
-      <div className="sticky top-0 h-dvh overflow-hidden bg-noite telefone:relative telefone:h-full">
+      {/* A pintura não tem animação nenhuma: sobe com a página, como o resto, em todos os dispositivos. */}
+      <div className="relative h-full overflow-hidden bg-noite">
         <Imagem foto={fotos.hero} prioridade sizes="100vw" className="absolute inset-0 h-full w-full object-cover" />
         <div className="absolute inset-0 bg-[radial-gradient(ellipse_46%_44%_at_50%_45%,rgb(38_50_31/0.62),rgb(38_50_31/0.2)_70%,transparent),linear-gradient(to_bottom,rgb(38_50_31/0.4),transparent_28%,transparent_60%,rgb(38_50_31/0.45))]" />
       </div>
