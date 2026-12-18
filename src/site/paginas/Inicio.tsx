@@ -7,7 +7,7 @@ import { FitaViva } from '../Fita';
 import { Janela } from '../Janela';
 import { BrasaoDesenhado, PinoCasa } from '../Marca';
 import { Capela, Linha, Estandarte, FatiasMelancia } from '../desenhos';
-import { Acende, GRANDE, gsap, ScrollTrigger, TELEFONE, Imagem, Ligacao, Linhas, Revela, semMovimento, useAnimacao } from '../kit';
+import { Acende, gsap, ScrollTrigger, TELEFONE, Imagem, Ligacao, Linhas, Revela, semMovimento, useAnimacao } from '../kit';
 import { fotos, pontos } from '../dados';
 
 export default function Inicio() {
@@ -59,24 +59,11 @@ function Capa() {
     if (!logo) return;
     const ql = gsap.utils.selector(logo);
 
-    // Onde o emblema tem de acabar: centrado no cabeçalho (64 px de altura), com 40 px de altura, como o emblema
-    // das outras páginas. offsetLeft/Top/Height ignoram o transform, por isso a conta é sempre a partir do
-    // repouso (grande, no meio da hero).
-    const fim = () => {
-      const s = 40 / logo.offsetHeight;
-      return {
-        x: document.documentElement.clientWidth / 2 - (logo.offsetLeft + logo.offsetWidth / 2),
-        y: 32 - (logo.offsetTop + logo.offsetHeight / 2),
-        s,
-      };
-    };
-
     // Sem movimento: dois estados, sem animação. Grande enquanto a hero está à vista, pequeno (só o emblema)
     // a partir de um quarto do ecrã de scroll.
     if (semMovimento()) {
       const pequeno = (sim: boolean) => {
-        const f = fim();
-        gsap.set(logo, sim ? { x: f.x, y: f.y, scale: f.s, transformOrigin: '50% 50%' } : { x: 0, y: 0, scale: 1 });
+        gsap.set(logo, { '--k': sim ? 1 : 0 });
         gsap.set(ql('[data-letra], [data-reguas]'), { opacity: sim ? 0 : 1 });
       };
       ScrollTrigger.create({ start: () => innerHeight * 0.25, end: 'max', invalidateOnRefresh: true,
@@ -85,17 +72,18 @@ function Capa() {
     }
 
     const mm = gsap.matchMedia();
-    mm.add({ grande: GRANDE, telefone: TELEFONE, todos: 'all' }, ctx => {
-      const { grande, telefone } = ctx.conditions!;
+    mm.add({ telefone: TELEFONE, todos: 'all' }, ctx => {
+      const { telefone } = ctx.conditions!;
       // Distância do voo: no computador e no tablet, os 80% do ecrã em que a hero está presa; no telemóvel, 65%,
       // para o logótipo chegar ao topo bem antes de a pintura acabar de passar (por cima do creme não se veria).
       const percurso = () => innerHeight * (telefone ? 0.65 : 0.8);
-      // A saída é a de sempre: as réguas recolhem, as letras sobem uma a uma e somem, e o emblema segue até ao
-      // lugar do emblema do cabeçalho. Só transform e opacidade: o compositor faz o voo.
-      gsap.timeline({ scrollTrigger: { trigger: el, start: 'top top', end: () => `+=${percurso()}`, scrub: grande ? 0.6 : true, invalidateOnRefresh: true } })
-        .to(ql('[data-reguas]'), { scaleX: 0, transformOrigin: '50% 50%', duration: 0.3, ease: 'power2.in' }, 0)
-        .to(ql('[data-letra]'), { y: -50, opacity: 0, duration: 0.25, stagger: 0.012, ease: 'power2.in' }, 0)
-        .to(logo, { x: () => fim().x, y: () => fim().y, scale: () => fim().s, transformOrigin: '50% 50%', duration: 0.8, ease: 'power2.inOut' }, 0.2);
+      // Tudo preso ao scroll, sem atraso (scrub: true) e sem acelerar nem travar (ease none no voo): cada píxel de
+      // scroll mexe o logótipo na mesma medida, desde o primeiro. As réguas recolhem e as letras sobem uma a uma
+      // e somem no primeiro terço; o emblema muda de tamanho e de sítio (--k) durante o percurso todo.
+      gsap.timeline({ scrollTrigger: { trigger: el, start: 'top top', end: () => `+=${percurso()}`, scrub: true, invalidateOnRefresh: true } })
+        .to(ql('[data-reguas]'), { scaleX: 0, transformOrigin: '50% 50%', duration: 0.3, ease: 'power1.in' }, 0)
+        .to(ql('[data-letra]'), { y: -50, opacity: 0, duration: 0.25, stagger: 0.008, ease: 'power1.in' }, 0)
+        .fromTo(logo, { '--k': 0 }, { '--k': 1, duration: 1, ease: 'none' }, 0);
     });
     return () => mm.revert();
   }, { scope: ref });

@@ -175,13 +175,23 @@ html.anima [data-pino-entra]:not([data-pronto]) { opacity: 0; }
    O meio vertical usa --capa-altura (altura do ecrã medida ao abrir, em Inicio.tsx), e não 50%: assim a barra do
    navegador do telemóvel, a aparecer e a desaparecer, não mexe no logótipo. É fixo dentro do cabeçalho (fixo e sem
    transform), por isso as coordenadas são as do ecrã. O scroll só lhe aplica transform (Inicio.tsx). */
+/* Só o link do logótipo usa --k: não passa para os traços do SVG, que assim não recalculam o estilo a cada fotograma. */
+@property --k { syntax: '<number>'; inherits: false; initial-value: 0; }
 .logo-voo {
+  /* --k vai de 0 (grande, no meio da hero, onde a abertura acaba) a 1 (emblema de 40 px centrado no cabeçalho).
+     O tamanho muda a sério (largura e altura), não por escala: o SVG é desenhado de novo em cada tamanho e as
+     linhas finas ficam tão nítidas como o emblema das outras páginas. */
+  --k: 0;
   --logo-w: min(62vw, 20rem, 42svh);
+  --w0: calc(var(--logo-w) * 441 / 870); --h0: calc(var(--logo-w) * 558 / 870);
+  --l0: calc(50% - var(--logo-w) * 234 / 870);
+  --t0: calc(var(--capa-altura, 100svh) / 2 - var(--logo-w) * 457 / 870);
+  --h1: 40px; --w1: calc(40px * 441 / 558);
   position: fixed; z-index: 1;
-  left: calc(50% - var(--logo-w) * 234 / 870);
-  top: calc(var(--capa-altura, 100svh) / 2 - var(--logo-w) * 457 / 870);
-  width: calc(var(--logo-w) * 441 / 870);
-  height: calc(var(--logo-w) * 558 / 870);
+  left: calc(var(--l0) + (50% - var(--w1) / 2 - var(--l0)) * var(--k));
+  top: calc(var(--t0) + (32px - var(--h1) / 2 - var(--t0)) * var(--k));
+  width: calc(var(--w0) + (var(--w1) - var(--w0)) * var(--k));
+  height: calc(var(--h0) + (var(--h1) - var(--h0)) * var(--k));
 }
 
 /* Brasão do Manifesto (página inicial): centrado na faixa livre à sua volta, medida em linhas verticais.
