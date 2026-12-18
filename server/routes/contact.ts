@@ -2,8 +2,8 @@ import type { RouteHandler } from '../types';
 import { validateContact } from '../contact';
 import {transaction} from '../../pms/db';
 import {queueContactMessage} from '../../pms/contact-email';
+import {readBody} from '../../pms/http';
 import type {ContactMessage} from '../contact';
-
 
 const maxBodyBytes = 12_000;
 const windowMs = 10 * 60 * 1000;
@@ -17,33 +17,13 @@ function response(status: number, error?: string): Response {
   });
 }
 
-async function readBody(request: Request): Promise<string | null> {
-  if (!request.body) return null;
-  const reader = request.body.getReader();
-  const chunks: Uint8Array[] = [];
-  let size = 0;
-
-  for (;;) {
-    const { done, value } = await reader.read();
-    if (done) break;
-    size += value.byteLength;
-    if (size > maxBodyBytes) {
-      await reader.cancel();
-      return null;
-    }
-    chunks.push(value);
-  }
-
-  return Buffer.concat(chunks).toString('utf8');
-}
-
 export const contactHandler=(store:(message:ContactMessage)=>Promise<unknown>):RouteHandler=>async ({ request, clientAddress }) => {
   if (request.headers.get('content-type')?.split(';')[0] !== 'application/json') {
     return response(415, 'Formato de pedido inválido.');
   }
 
-  const body = await readBody(request);
-  if (body === null) return response(413, 'Mensagem demasiado longa.');
+  let body: string;
+  try { body = await readBody(request, maxBodyBytes); } catch { return response(413, 'Mensagem demasiado longa.'); }
 
   let payload: unknown;
   try {

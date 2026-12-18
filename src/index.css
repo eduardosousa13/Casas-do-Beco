@@ -1,7 +1,7 @@
 @import "./fontes/fontes.css";
 @import "tailwindcss";
 
-/* Telemóvel (ao alto ou deitado): a hero corre em fluxo normal, sem animação presa ao scroll. Igual a TELEFONE em kit.tsx. */
+/* Telemóvel (ao alto ou deitado): a hero corre em fluxo normal, sem animação presa ao scroll. */
 @custom-variant telefone {
   @media (max-width: 767px), (max-height: 500px) { @slot; }
 }

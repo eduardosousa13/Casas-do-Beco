@@ -20,14 +20,17 @@ try {
         await database().query("DELETE FROM alert_events WHERE created_at<now()-interval '30 days' AND delivery_status IN ('sent','skipped','dead')");
         lastCleanup=Date.now();
       }
+      // Each queue runs on its own: a job that keeps failing (a provider error, a bad row) must not stop the
+      // other queues, the reconciliation or the heartbeat below. A database outage still fails the heartbeat.
+      const step=async(name:string,work:()=>Promise<unknown>)=>{try{await work();}catch{process.stderr.write(`Tarefa ${name} não concluída; nova tentativa no próximo ciclo.\n`);}};
       if(recoveryMailConfigured()) {
-        await transaction(db=>deliverRecoveryEmail(db,sendRecoveryEmail));
-        await transaction(db=>deliverReservationEmail(db,sendReservationEmail));
-        await transaction(db=>deliverContactEmail(db));
+        await step('email-acesso',()=>transaction(db=>deliverRecoveryEmail(db,sendRecoveryEmail)));
+        await step('email-reserva',()=>transaction(db=>deliverReservationEmail(db,sendReservationEmail)));
+        await step('email-contacto',()=>transaction(db=>deliverContactEmail(db)));
       }
       if(paymentServiceConfigured()) {
-        await transaction(db=>recoverInitialCheckout(db));
-        await transaction(db=>processPaymentCommand(db));
+        await step('checkout',()=>transaction(db=>recoverInitialCheckout(db)));
+        await step('pagamentos',()=>transaction(db=>processPaymentCommand(db)));
         if(Date.now()-lastReconcile>60000) {
           lastReconcile=Date.now();
           const sessions=(await database().query(`SELECT stripe_checkout_session_id AS id,updated_at AS seen FROM reservations WHERE status IN ('pending_checkout','awaiting_payment') AND stripe_checkout_session_id IS NOT NULL UNION ALL SELECT provider_id AS id,updated_at AS seen FROM payment_commands WHERE kind='balance' AND status='pending' AND provider_id IS NOT NULL ORDER BY seen ASC LIMIT 50`)).rows;

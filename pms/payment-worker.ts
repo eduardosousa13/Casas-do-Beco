@@ -64,7 +64,9 @@ export async function reconcilePayment(db:Sql,p:Record<string,unknown>,api=strip
     if(refund.status==='succeeded' && updated.rows.length) await queueReservationEmail(db,String(p.reservation_id),'refund','refund-'+refund.id);
   }
   const txn=typeof charge.balance_transaction==='object'?charge.balance_transaction:null;
-  const status=charge.disputed || total>Number(locked.amount_cents)?'review':total===Number(locked.amount_cents)?'refunded':total>0?'partially_refunded':'paid';
+  // A payment already under review (wrong amount, reservation mismatch, dispute) stays there until a person
+  // resolves it: a later matching charge must not silently turn it into "paid" and announce it as received.
+  const status=charge.disputed || locked.status==='review' || total>Number(locked.amount_cents)?'review':total===Number(locked.amount_cents)?'refunded':total>0?'partially_refunded':'paid';
   await db.query('UPDATE payments SET refunded_cents=$2,status=$3,fee_cents=$4,net_cents=$5,method=COALESCE($6,method),updated_at=now() WHERE id=$1',[p.id,Math.min(total,Number(locked.amount_cents)),status,txn?.fee??null,txn?.net??null,charge.payment_method_details?.type??null]);
 }
 export async function reconcileCheckout(db:Sql,sessionId:string,api=stripe()) {

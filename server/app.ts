@@ -23,7 +23,7 @@ const routes:Record<string,Routes>={
 };
 export const publicPages=new Set(['/','/casa','/mapa','/reservas','/tradicoes','/sobre-nos','/termos','/privacidade']);
 // Old public addresses keep working after the site restructure.
-export const legacyRedirects:Record<string,string>={'/onde-estamos':'/mapa','/contactos':'/sobre-nos#contactos','/casas':'/reservas','/casas/nascente':'/reservas','/casas/poente':'/reservas'};
+export const legacyRedirects:Record<string,string>={'/onde-estamos':'/mapa','/contactos':'/sobre-nos#contactos','/casas':'/reservas','/casas/nascente':'/reservas','/casas/poente':'/reservas','/index.html':'/'};
 export const adminPages=new Set(['','login','security','history','sessions','calendar','reservations','finance','recover','reset-password']);
 export const protectedPath=(path:string)=>path==='/admin'||path.startsWith('/admin/')||path.startsWith('/api/admin/')||path.startsWith('/api/auth/');
 export function securityHeaders(path:string){
@@ -63,13 +63,13 @@ export async function adminBootstrap(request:Request):Promise<Response|{page:str
 // Content-Security-Policy for the HTML pages. Inline scripts are allowed only by the hash of their exact text,
 // so each page lists the scripts it really carries (the opening animation is left out of inner pages).
 // Styles keep 'unsafe-inline': the opening's <style> block and GSAP's inline style attributes need it.
+// Site and admin serve their own fonts (src/fontes), so no third-party font origin is allowed.
 const inlineScripts=/<script(?![^>]*\bsrc=)(?![^>]*type="application\/(?:ld\+)?json")[^>]*>([\s\S]*?)<\/script>/g;
 const sha256=(text:string)=>`'sha256-${createHash('sha256').update(text,'utf8').digest('base64')}'`;
-export function pageCsp(html:string,admin=false){
+export function pageCsp(html:string){
  const hashes=[...html.matchAll(inlineScripts)].map(m=>sha256(m[1]));
  return ["default-src 'self'",`script-src 'self'${hashes.length?' '+hashes.join(' '):''}`,
-  admin?"style-src 'self' 'unsafe-inline' https://fonts.googleapis.com":"style-src 'self' 'unsafe-inline'",
-  admin?"font-src 'self' https://fonts.gstatic.com":"font-src 'self'",
+  "style-src 'self' 'unsafe-inline'","font-src 'self'",
   "img-src 'self' data: blob:","connect-src 'self'","frame-ancestors 'none'","object-src 'none'","base-uri 'self'","form-action 'self'"].join('; ');
 }
 export const bootstrapJson=(value:unknown)=>JSON.stringify(value).replace(/</g,'\\u003c').replace(/\u2028/g,'\\u2028').replace(/\u2029/g,'\\u2029');
