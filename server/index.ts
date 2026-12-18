@@ -5,7 +5,7 @@ import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import type {ViteDevServer} from 'vite';
 import {webRequest,clientIp,sendResponse} from './transport';
-import {handleApi,adminBootstrap,publicPages,legacyRedirects,securityHeaders,bootstrapJson,pageCsp} from './app';
+import {handleApi,adminBootstrap,publicPages,legacyRedirects,securityHeaders,bootstrapJson,pageCsp,paymentPagesOpen} from './app';
 import {staticResponse} from './static';
 import {database} from '../pms/db';
 import {runWorker} from '../pms/worker';
@@ -46,7 +46,7 @@ const server=createServer({requestTimeout:15000,headersTimeout:10000},async(req,
   }
   if(publicPages.has(pathname)){await sendResponse(req,res,page(comMeta(await publicHtml(pathname,req.url||'/'),pathname)));return;}
   if(legacyRedirects[pathname]){res.writeHead(301,{Location:legacyRedirects[pathname]});res.end();return;}
-  if(pathname==='/reserva/resultado'||pathname==='/reserva/cancelada'){
+  if((pathname==='/reserva/resultado'||pathname==='/reserva/cancelada')&&paymentPagesOpen()){
    const name=pathname.endsWith('resultado')?'resultado':'cancelada';
    const file=dev?path.join(root,`server/templates/reserva-${name}.html`):fileURLToPath(new URL(`./templates/reserva-${name}.html`,import.meta.url));
    if(dev||!templates.has(file))templates.set(file,await readFile(file,'utf8'));

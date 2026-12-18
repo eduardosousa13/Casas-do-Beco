@@ -13,6 +13,7 @@ import * as history from './routes/admin/history';
 import * as sessions from './routes/admin/sessions';
 import * as auth from './routes/auth/[...all]';
 import * as contact from './routes/contact';
+import { paymentServiceConfigured } from '../pms/payment-worker';
 
 type Routes = { GET?:RouteHandler;POST?:RouteHandler;ALL?:RouteHandler };
 const routes:Record<string,Routes>={
@@ -21,6 +22,13 @@ const routes:Record<string,Routes>={
  '/api/admin/operations':operations,'/api/admin/configuration':configuration,
  '/api/admin/history':history,'/api/admin/sessions':sessions,'/api/contact':contact,
 };
+// Reservas e pagamentos pelo site estão fechados até o cliente os querer (BOOKINGS_ENABLED=false em produção).
+// Enquanto estiverem, as rotas públicas da reserva respondem como se não existissem: nada de quartos, preços
+// ou dados de teste à vista. As páginas de resultado e o estado ficam abertos também quando há pagamentos
+// configurados, porque as ligações de cobrança de saldo enviadas pelo painel voltam para elas.
+export const bookingsOpen=()=>process.env.BOOKINGS_ENABLED==='true';
+export const paymentPagesOpen=()=>bookingsOpen()||paymentServiceConfigured();
+const bookingRoutes=new Set(['/api/pms/rooms','/api/pms/quote','/api/pms/checkout']);
 export const publicPages=new Set(['/','/casa','/mapa','/reservas','/tradicoes','/sobre-nos','/termos','/privacidade']);
 // Old public addresses keep working after the site restructure.
 export const legacyRedirects:Record<string,string>={'/onde-estamos':'/mapa','/contactos':'/sobre-nos#contactos','/casas':'/reservas','/casas/nascente':'/reservas','/casas/poente':'/reservas','/index.html':'/'};
@@ -39,7 +47,7 @@ export function securityHeaders(path:string){
 export async function handleApi(request:Request,clientAddress:string):Promise<Response>{
  const url=new URL(request.url),path=url.pathname.replace(/\/$/,'');
  const route=path.startsWith('/api/auth/')?auth:routes[path];
- if(!route)return json(404,{error:'Página não encontrada.'});
+ if(!route||(bookingRoutes.has(path)&&!bookingsOpen())||(path==='/api/pms/status'&&!paymentPagesOpen()))return json(404,{error:'Página não encontrada.'});
  const method=request.method==='HEAD'?'GET':request.method;
  const handler=route.ALL??route[method as 'GET'|'POST'];
  if(!handler){const response=json(405,{error:'Método inválido.'});response.headers.set('Allow',Object.keys(route).filter(k=>['GET','POST'].includes(k)).join(', '));return response;}

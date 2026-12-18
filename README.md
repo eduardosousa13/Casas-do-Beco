@@ -65,7 +65,7 @@ npm run test:owner:postgres
 npm run build
 ```
 
-Testes HTTP e PostgreSQL precisam de sockets locais e DB de desenvolvimento. Suítes de autenticação/owner usam schemas descartáveis; nenhuma credencial real ou segundo fator é alterado. Smoke: `TEST_BASE_URL=http://127.0.0.1:3004 node tests/http-smoke.mjs`, usando a fixture local de Poente/95€ e reservas desativadas.
+Testes HTTP e PostgreSQL precisam de sockets locais e DB de desenvolvimento. Suítes de autenticação/owner usam schemas descartáveis; nenhuma credencial real ou segundo fator é alterado. Smoke: `TEST_BASE_URL=http://127.0.0.1:3004 node tests/http-smoke.mjs`, numa compilação local com as reservas fechadas (`BOOKINGS_ENABLED=false`, sem chaves Stripe): confirma que as rotas públicas da reserva respondem 404.
 
 - [Âmbito do proprietário](docs/pms/PLANO-ADMIN-PROPRIETARIO.md)
 - [Mapa de código e segurança](docs/pms/MAPA-CODIGO-SEGURANCA.md)
