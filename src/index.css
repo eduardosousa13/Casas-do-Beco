@@ -130,7 +130,11 @@
     transition: width 0.6s var(--ease-sai);
   }
   .ligacao:hover::after, .ligacao:focus-visible::after { width: 100%; }
-  .ligacao svg { transition: transform 0.6s var(--ease-sai); }
+  /* A seta acompanha o tamanho da letra (no telemóvel fica nos 18 px de sempre). */
+  .ligacao svg { width: 0.8em; height: 0.8em; transition: transform 0.6s var(--ease-sai); }
+  /* Maior no computador; no telemóvel fica como estava. */
+  @media (min-width: 768px) { .ligacao { font-size: 1.55rem; } }
+  @media (min-width: 1024px) { .ligacao { font-size: 1.8rem; gap: 0.9rem; padding-bottom: 0.55rem; } }
   .ligacao:hover svg { transform: translateX(6px); }
 
   .contentor { width: 100%; max-width: 92rem; margin-inline: auto; padding-inline: 1rem; }
@@ -152,9 +156,53 @@
    marcam quem já foi preparado. */
 html.anima [data-linhas]:not([data-dividido]), html.anima [data-desenho]:not([data-pronto]) { visibility: hidden; }
 html.anima [data-acende]:not([data-dividido]) { opacity: 0.16; }
-html.anima [data-revela] { clip-path: inset(100% 0% 0% 0%); }
-html.anima [data-cortina] { clip-path: inset(0% 0% 100% 0%); }
+html.anima [data-revela] img, html.anima [data-entra] { opacity: 0; }
 html.anima [data-pino-entra]:not([data-pronto]) { opacity: 0; }
+
+/* Fita viva das fotografias da casa (página inicial). Todas à mesma altura; no telemóvel a fotografia ao
+   alto ocupa pouco mais de metade da largura; deitado, manda a altura do ecrã. */
+.fita-alto { height: min(56svh, 72vw); }
+@media (min-width: 640px) { .fita-alto { height: min(58svh, 62vw); } }
+@media (min-width: 1024px) { .fita-alto { height: min(62vh, 44vw); } }
+@media (pointer: fine) { .fita-viva ul { cursor: grab; } .fita-viva.a-arrastar ul { cursor: grabbing; } }
+.fita-viva.a-arrastar a { pointer-events: none; }
+
+/* Logótipo da página inicial (LogoVoo): em repouso, grande e no meio da hero, no mesmo sítio e com o mesmo
+   tamanho do logótipo da abertura (index.html: #abertura svg, largura min(62vw, 20rem, 42svh), centrado no ecrã).
+   A caixa é a do emblema dentro do logótipo inteiro (viewBox 190 130 870 940; emblema 391 143 441 558), por isso:
+   largura 441/870 e altura 558/870 da largura do logótipo; esquerda = meio − (435 − 201)/870; topo = meio − (470 − 13)/870.
+   O meio vertical usa --capa-altura (altura do ecrã medida ao abrir, em Inicio.tsx), e não 50%: assim a barra do
+   navegador do telemóvel, a aparecer e a desaparecer, não mexe no logótipo. É fixo dentro do cabeçalho (fixo e sem
+   transform), por isso as coordenadas são as do ecrã. O scroll só lhe aplica transform (Inicio.tsx). */
+/* Só o link do logótipo usa --k: não passa para os traços do SVG, que assim não recalculam o estilo a cada fotograma. */
+@property --k { syntax: '<number>'; inherits: false; initial-value: 0; }
+.logo-voo {
+  /* --k vai de 0 (grande, no meio da hero, onde a abertura acaba) a 1 (emblema de 40 px centrado no cabeçalho).
+     O tamanho muda a sério (largura e altura), não por escala: o SVG é desenhado de novo em cada tamanho e as
+     linhas finas ficam tão nítidas como o emblema das outras páginas. */
+  --k: 0;
+  --logo-w: min(62vw, 20rem, 42svh);
+  --w0: calc(var(--logo-w) * 441 / 870); --h0: calc(var(--logo-w) * 558 / 870);
+  --l0: calc(50% - var(--logo-w) * 234 / 870);
+  --t0: calc(var(--capa-altura, 100svh) / 2 - var(--logo-w) * 457 / 870);
+  --h1: 40px; --w1: calc(40px * 441 / 558);
+  position: fixed; z-index: 1;
+  left: calc(var(--l0) + (50% - var(--w1) / 2 - var(--l0)) * var(--k));
+  top: calc(var(--t0) + (32px - var(--h1) / 2 - var(--t0)) * var(--k));
+  width: calc(var(--w0) + (var(--w1) - var(--w0)) * var(--k));
+  height: calc(var(--h0) + (var(--h1) - var(--h0)) * var(--k));
+}
+
+/* Brasão do Manifesto (página inicial): centrado na faixa livre à sua volta, medida em linhas verticais.
+   Com o texto ao lado (lg), a faixa vai da lateral do ecrã até ao início do texto, por isso a coluna estica-se
+   para a esquerda até ao ecrã (--l = margem do contentor) e para a direita até ao texto (o gap de 5rem).
+   Empilhado (telemóvel e tablet ao alto), não há texto ao lado: fica centrado entre as laterais do ecrã.
+   100cqw é a largura da secção (container-type), sem a barra de scroll; os paddings repetem os do .contentor. */
+.brasao-faixa { display: flex; justify-content: center; }
+@media (min-width: 1024px) {
+  .brasao-faixa { --pad: 2rem; --l: max(var(--pad), (100cqw - 92rem) / 2 + var(--pad)); margin-left: calc(-1 * var(--l)); margin-right: -5rem; }
+}
+@media (min-width: 1280px) { .brasao-faixa { --pad: 3.5rem; } }
 
 /* Linhas do SplitText: a máscara corta a linha enquanto sobe. */
 .linha-mascara { padding-bottom: 0.08em; margin-bottom: -0.08em; }

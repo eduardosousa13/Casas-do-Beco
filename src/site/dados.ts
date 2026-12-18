@@ -1,6 +1,7 @@
 // Conteúdo do site num só sítio. O que ainda falta confirmar aparece no site com a classe .por-preencher.
 
-export type Foto = { nome: string; alt: string; l: number; a: number; posicao?: string };
+// m: largura do ficheiro -m, quando não é a habitual (900 px, ou 1100 px de altura nos retratos).
+export type Foto = { nome: string; alt: string; l: number; a: number; posicao?: string; m?: number };
 
 const f = (nome: string, alt: string, l: number, a: number, posicao?: string): Foto => ({ nome, alt, l, a, posicao });
 
@@ -8,6 +9,8 @@ export const fotos = {
   hero: f('hero', 'Pintura de uma noite de festa no Ladoeiro: mesas sob uma árvore em flor, luzes acesas e o palco ao fundo', 1672, 941),
   aldeia: f('aldeia', 'Vista aérea do Ladoeiro, com o casario branco de telhados vermelhos rodeado de olivais', 1774, 887),
   fachada: f('fachada', 'Entrada das Casas do Beco: porta de vidro com alpendre numa parede de pedra, vasos de plantas e portão do pátio, ao fim da tarde', 1402, 1122, '22% 65%'),
+  // Fachada de frente: a janela desenhada da página inicial (Janela.tsx).
+  fachadaFrente: f('fachada-frente', 'Fachada das Casas do Beco de frente, ao fim da tarde: parede de pedra com porta de vidro e alpendre, janela de portadas verdes e vasos à entrada', 1402, 1122, '20% 62%'),
   capela: f('capela', 'Capela do Espírito Santo, branca com cantaria de granito, entre oliveiras', 1536, 1024),
   casaSantos: f('casa-santos', 'Fachada da Casa Santos, loja da aldeia com toldos e garrafas de gás à porta', 1536, 1024),
   largo: f('largo', 'Largo do Cruzeiro do Ladoeiro, com um pinheiro manso, o cruzeiro e esplanada à sombra de uma laranjeira', 1920, 1078),
@@ -27,13 +30,17 @@ export const fotos = {
   piscina: f('piscina', 'Piscina Municipal do Ladoeiro ao ar livre, com toldos azuis e espreguiçadeiras', 1536, 1024),
   ribeiro: f('ribeiro-das-lajes', 'Ribeiro das Lajes: lavadouro de pedra com telheiro vermelho sobre a água corrente, entre muros e verdura', 1736, 904),
   chafariz: f('chafariz-novo', 'Chafariz Novo do Ladoeiro, muro branco com arco cor de laranja e grade verde, numa rua de calçada', 1536, 1024),
+  // Fotografias novas do Eduardo (06/12/2026), mais quentes que as do mapa; usadas na secção da aldeia da página inicial.
+  igrejaAdro: f('igreja-adro', 'Igreja Matriz do Ladoeiro ao fim da tarde: torre sineira com relógio, cantaria de granito e oliveiras no adro de calçada', 1600, 800),
+  largoTarde: f('largo-tarde', 'Largo do Cruzeiro ao fim da tarde: pinheiro manso, o cruzeiro de pedra e gente sentada na esplanada à sombra de uma laranjeira', 1600, 898),
+  fontePias: f('fonte-pias', 'Fonte das Pias: parede caiada com barras amarelas, placa com o nome, bica de água e pias de pedra em fila, junto a um telheiro com mesas de merenda', 1536, 1024),
   placa: f('interior-placa', 'Placas de madeira na parede: o que faz a nossa casa especial é quem a habita', 1536, 2048),
 };
 
 // Imagens em AVIF (com JPEG para browsers antigos), em dois tamanhos: -m (900 px) e a original.
 export function fontes(foto: Foto) {
   const retrato = foto.a > foto.l;
-  const lm = retrato ? Math.round((1100 * foto.l) / foto.a) : 900;
+  const lm = foto.m ?? (retrato ? Math.round((1100 * foto.l) / foto.a) : 900);
   const base = `/img/${foto.nome}`;
   return {
     avif: `${base}-m.avif ${lm}w, ${base}.avif ${foto.l}w`,
@@ -48,6 +55,18 @@ export const paginas = [
   { para: '/tradicoes', nome: 'Tradições', foto: fotos.procissao },
   { para: '/reservas', nome: 'Reservas', foto: fotos.fachada },
   { para: '/sobre-nos', nome: 'Sobre nós', foto: fotos.largo },
+];
+
+// Menu: as páginas e a imagem que aparece ao lado quando se passa o rato (só no computador). As Reservas
+// ficam de fora porque o botão Reservar já está no cabeçalho. Início mostra o logótipo (desenhado no
+// Estrutura.tsx) e Sobre nós fica sem imagem até haver uma fotografia dos donos.
+// O Mapa usa um recorte 4:5 da vista aérea (710 × 887, a altura toda do original, e -m 480 × 600) centrado no
+// casario: com a fotografia inteira o navegador ampliava a versão pequena e a imagem ficava desfocada.
+export const paginasMenu: { para: string; nome: string; foto: Foto | null }[] = [
+  { para: '/casa', nome: 'A casa', foto: { ...fotos.fachada, posicao: '18% 50%' } },
+  { para: '/mapa', nome: 'Mapa', foto: { nome: 'menu-mapa', alt: fotos.aldeia.alt, l: 710, a: 887, m: 480 } },
+  { para: '/tradicoes', nome: 'Tradições', foto: fotos.procissao },
+  { para: '/sobre-nos', nome: 'Sobre nós', foto: null },
 ];
 
 // Contactos e donos, confirmados pelo Eduardo a 07/11/2026. O n.º RNAL ainda não existe: enquanto for
@@ -86,6 +105,12 @@ export const pontos: Ponto[] = [
     texto: 'Era aqui que noutros tempos se lavava a roupa. Ficaram as pedras, o tanque e a água corrente, num recanto fresco à sombra das árvores.' },
   { id: 'chafariz', x: 498, y: 347, nome: 'Chafariz Novo', tipo: 'Património', foto: fotos.chafariz,
     texto: 'Chafariz caiado com o arco pintado de laranja, junto ao recinto do Palco Multiusos, à beira dos olivais.' },
+];
+
+// Lugares longe da aldeia, fora da fotografia aérea: aparecem na lista da página do mapa, sem ponto no mapa.
+export const foraDoMapa: Omit<Ponto, 'x' | 'y'>[] = [
+  { id: 'fonte-pias', nome: 'Fonte das Pias', tipo: 'Património', foto: fotos.fontePias,
+    texto: 'Fonte caiada com a bica e as pias de pedra em fila, onde corre a água. Ao lado há um telheiro com mesas para merendas.' },
 ];
 
 // Reservas pelo site: desligadas até o cliente querer reservas e pagamentos online. Enquanto for false,

@@ -4,7 +4,7 @@ import { useTopo } from '../Estrutura';
 import { PinoCasa } from '../Logo';
 import { PostalComoChegar } from '../ComoChegar';
 import { FotoPorFazer, gsap, Imagem, irPara, Ligacao, Linhas, Revela, semMovimento } from '../kit';
-import { fotos, pontos, type Ponto } from '../dados';
+import { foraDoMapa, fotos, pontos, type Ponto } from '../dados';
 
 const L = 1774, A = 887;
 // Zoom em múltiplos do mínimo (a aldeia inteira a cobrir o ecrã): um ponto aproxima pouco e o máximo fica
@@ -71,6 +71,16 @@ export default function Mapa() {
                 <p className="mt-3 text-terra/85">{p.texto}</p>
                 <button type="button" onClick={() => { escolher(p); irPara(0, true); }}
                   className="mt-4 text-sm font-medium underline underline-offset-4 hover:text-musgo">Ver no mapa</button>
+              </li>
+            ))}
+            {/* Longe da aldeia: fica fora da fotografia aérea, por isso não tem ponto no mapa. */}
+            {foraDoMapa.map(p => (
+              <li key={p.id}>
+                {p.foto && <Revela foto={p.foto} sizes="(min-width: 1024px) 30vw, (min-width: 640px) 45vw, 90vw" className="aspect-[4/3] rounded-[2px]" />}
+                <h3 className="titulo t-pequena mt-6">{p.nome}</h3>
+                <p className="mt-1 text-sm font-medium text-musgo">{p.tipo}</p>
+                <p className="mt-3 text-terra/85">{p.texto}</p>
+                <p className="mt-4 text-sm text-terra/60">Fora da aldeia, não aparece no mapa.</p>
               </li>
             ))}
           </ul>

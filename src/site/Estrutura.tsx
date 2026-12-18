@@ -1,10 +1,11 @@
 import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { ArrowUpRight, X } from 'lucide-react';
-import { Emblema, EmblemaDesenhado } from './Marca';
+import { Emblema, EmblemaDesenhado, Logo } from './Marca';
 import { Linha } from './desenhos';
-import { GRANDE, TELEFONE, gsap, Imagem, irPara, ligarScrollSuave, paraOTopo, prenderScroll, ScrollTrigger, semMovimento, useSemMovimento } from './kit';
-import { contactos, paginas, telefoneLink } from './dados';
+import { LogoVoo } from './LogoVoo';
+import { gsap, Imagem, irPara, ligarScrollSuave, paraOTopo, prenderScroll, ScrollTrigger, semMovimento } from './kit';
+import { contactos, paginas, paginasMenu, telefoneLink } from './dados';
 import InfoLegal, { type Separador } from './InfoLegal';
 import { aplicarMeta } from './metas';
 
@@ -80,20 +81,17 @@ function Cabecalho({ topo, inicio }: { topo: Topo; inicio: boolean }) {
   const [desceu, setDesceu] = useState(false);
   const [menu, setMenu] = useState(false);
   const { pathname } = useLocation();
-  const parado = useSemMovimento();
 
   useEffect(() => {
-    // O cabeçalho fica sempre visível. Na página inicial só ganha fundo depois de o logótipo grande sair do ecrã;
-    // no computador a pintura encolhe logo para um quadro sobre o creme, por isso o fundo e a letra escura entram cedo.
+    // O cabeçalho fica sempre visível. Na página inicial a pintura da hero não mexe: o cabeçalho só ganha fundo
+    // quando ela acaba de passar por baixo dele (em todos os dispositivos: no computador a hero fica presa 80% do
+    // ecrã e depois sobe; no telemóvel sobe logo com a página).
     // A posição vem do ScrollTrigger, que já a leu neste scroll: ler scrollY aqui, logo depois de as animações
     // escreverem estilos, obrigava o navegador a refazer o layout em cada evento de scroll.
-    // No telemóvel a hero sobe com a página: o fundo entra quando ela acaba de passar por baixo do cabeçalho.
-    const quadro = () => inicio && !semMovimento() && matchMedia(GRANDE).matches && !matchMedia(TELEFONE).matches;
-    const telefone = () => inicio && matchMedia(TELEFONE).matches;
     let limiar = 0;
     const medir = () => {
       const capa = document.querySelector<HTMLElement>('[data-capa]');
-      limiar = !inicio ? 40 : telefone() && capa ? capa.offsetHeight - 64 : innerHeight * (quadro() ? 0.08 : 0.8);
+      limiar = !inicio ? 40 : capa ? capa.offsetHeight - 64 : innerHeight * 0.8;
     };
     medir();
     setDesceu(scrollY > limiar);
@@ -116,12 +114,14 @@ function Cabecalho({ topo, inicio }: { topo: Topo; inicio: boolean }) {
             </span>
             Menu
           </button>
-          {/* Na página inicial com movimento, quem mostra o emblema é a saída da hero (Inicio.tsx). */}
-          <Link to="/" aria-label="Casas do Beco, página inicial" data-emblema-topo
-            className={parado ? `transition-[opacity,transform] duration-700 ease-(--ease-sai) ${inicio && !desceu ? 'pointer-events-none -translate-y-2 opacity-0' : ''}` : ''}>
-            <Emblema className="h-10 w-auto" />
-          </Link>
-          <Link to="/reservas" className={`botao botao-pequeno justify-self-end ${claro ? 'botao-claro' : ''}`}>
+          {/* Na página inicial o emblema do cabeçalho é o logótipo grande da hero (LogoVoo), que o scroll traz até
+              aqui (Inicio.tsx). Ocupa o mesmo lugar: fica centrado e com 40 px de altura. A cor segue o cabeçalho
+              (cal, a cor da abertura, por cima da pintura). */}
+          {inicio
+            ? <LogoVoo className={claro ? 'text-cal' : ''} />
+            : <Link to="/" aria-label="Casas do Beco, página inicial" data-emblema-topo><Emblema className="h-10 w-auto" /></Link>}
+          {/* Coluna 3 explícita: na página inicial o LogoVoo é fixo e sai da grelha, e sem isto o Reservar caía na coluna do meio. */}
+          <Link to="/reservas" className={`botao botao-pequeno col-start-3 justify-self-end ${claro ? 'botao-claro' : ''}`}>
             Reservar
           </Link>
         </div>
@@ -134,7 +134,7 @@ function Cabecalho({ topo, inicio }: { topo: Topo; inicio: boolean }) {
 function Menu({ aberto, fechar }: { aberto: boolean; fechar: () => void }) {
   const ref = useRef<HTMLDialogElement>(null);
   const [foco, setFoco] = useState(0);
-  const itens = [{ para: '/', nome: 'Início', foto: paginas[0].foto }, ...paginas];
+  const itens = [{ para: '/', nome: 'Início', foto: null }, ...paginasMenu];
 
   useEffect(() => {
     const d = ref.current;
@@ -180,12 +180,24 @@ function Menu({ aberto, fechar }: { aberto: boolean; fechar: () => void }) {
               ))}
             </ul>
           </nav>
-          <div className="relative hidden aspect-[4/5] max-h-[68vh] w-full justify-self-end overflow-hidden rounded-[2px] lg:block lg:w-[80%]">
-            {itens.map((p, i) => (
-              <div key={p.para} className={`absolute inset-0 transition-[opacity,transform] duration-700 ease-(--ease-sai) ${foco === i ? 'scale-100 opacity-100' : 'scale-105 opacity-0'}`}>
-                <Imagem foto={p.foto} sizes="40vw" className="h-full w-full object-cover" />
-              </div>
-            ))}
+          {/* A moldura mede min(34vw, 55vh, 504px) de largura (o contentor para nos 92rem). Uma fotografia deitada enche-a pela altura, por isso o
+              sizes pede a largura proporcional; sem isto o navegador escolhia a versão pequena e ampliava-a. */}
+          <div data-menu-fotos className="relative hidden aspect-[4/5] max-h-[68vh] w-full justify-self-end overflow-hidden rounded-[2px] lg:block lg:w-[80%]">
+            {itens.map((p, i) => {
+              const camada = `absolute inset-0 transition-[opacity,transform] duration-700 ease-(--ease-sai) ${foco === i ? 'scale-100 opacity-100' : 'scale-105 opacity-0'}`;
+              if (i === 0) return (
+                <div key={p.para} aria-hidden className={`${camada} grid place-items-center text-creme`}>
+                  <Logo className="w-[62%]" />
+                </div>
+              );
+              if (!p.foto) return null;
+              const k = Math.max(1, p.foto.l / p.foto.a / 0.8);
+              return (
+                <div key={p.para} className={camada}>
+                  <Imagem foto={p.foto} sizes={`min(${Math.round(34 * k)}vw, ${Math.round(55 * k)}vh, ${Math.round(504 * k)}px)`} className="h-full w-full object-cover" />
+                </div>
+              );
+            })}
           </div>
         </div>
         <div className="flex flex-wrap items-center justify-between gap-4 border-t border-creme/20 py-5 text-sm text-creme/80">
