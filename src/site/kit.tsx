@@ -133,15 +133,35 @@ export function Imagem({ foto, sizes = '100vw', className = '', prioridade = fal
   );
 }
 
-// Fotografia que abre de baixo para cima ao entrar e desliza devagar dentro da moldura.
+// Entrada das fotografias: a moldura já está no sítio e a fotografia aparece dentro dela, a ganhar
+// opacidade enquanto se aproxima de 106% para o tamanho final. Só opacidade e escala (feitas pela placa
+// gráfica, sem redesenhar a foto), arranca no primeiro píxel visível, espera que a imagem tenha
+// descarregado e, com scroll muito rápido, aparece logo inteira.
+// `alvos`: o que aparece (a <img> ou uma camada à volta dela); `escala`: o tamanho final.
+const RAPIDO = 2500; // px/s
+export function entrarFotos(alvos: HTMLElement[], { escala = 1, intervalo = 0 } = {}) {
+  alvos.forEach((alvo, i) => {
+    const img = alvo instanceof HTMLImageElement ? alvo : alvo.querySelector('img');
+    gsap.set(alvo, { opacity: 0, scale: escala * 1.06 });
+    ScrollTrigger.create({
+      trigger: alvo.closest('[data-revela]') ?? alvo.parentElement ?? alvo, start: 'top bottom', once: true,
+      onEnter: self => {
+        if (Math.abs(self.getVelocity()) > RAPIDO) { gsap.set(alvo, { opacity: 1, scale: escala }); return; }
+        const ir = () => gsap.to(alvo, { opacity: 1, scale: escala, duration: 0.8, ease: 'power2.out', delay: i * intervalo });
+        if (!img || img.complete) ir();
+        else { img.addEventListener('load', ir, { once: true }); img.addEventListener('error', ir, { once: true }); }
+      },
+    });
+  });
+}
+
+// Fotografia que aparece ao entrar (entrarFotos) e desliza devagar dentro da moldura.
 export function Revela({ foto, className = '', sizes, paralaxe = true }: { foto: Foto; className?: string; sizes?: string; paralaxe?: boolean }) {
   const ref = useRef<HTMLDivElement>(null);
   useAnimacao(() => {
     if (semMovimento() || !ref.current) return;
-    const img = ref.current.querySelector('img');
-    const st = { trigger: ref.current, start: 'top 92%', once: true };
-    gsap.fromTo(ref.current, { clipPath: 'inset(100% 0% 0% 0%)' }, { clipPath: 'inset(0% 0% 0% 0%)', duration: 1.4, ease: 'expo.inOut', scrollTrigger: st });
-    gsap.fromTo(img, { scale: 1.25 }, { scale: paralaxe ? 1.1 : 1, duration: 1.8, ease: 'expo.out', scrollTrigger: st });
+    const img = ref.current.querySelector('img')!;
+    entrarFotos([img], { escala: paralaxe ? 1.1 : 1 });
     if (paralaxe) gsap.fromTo(img, { yPercent: -5 }, { yPercent: 5, ease: 'none', scrollTrigger: { trigger: ref.current, start: 'top bottom', end: 'bottom top', scrub: true } });
   }, { scope: ref });
   return (

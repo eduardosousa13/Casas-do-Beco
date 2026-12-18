@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { ChevronLeft, ChevronRight, X } from 'lucide-react';
 import { useTopo } from '../Estrutura';
-import { gsap, Imagem, Ligacao, Linhas, prenderScroll, semMovimento, useAnimacao } from '../kit';
+import { entrarFotos, gsap, Imagem, Ligacao, Linhas, prenderScroll, semMovimento, useAnimacao } from '../kit';
 import { fotos, type Foto } from '../dados';
 
 // A fachada abre a página em ecrã inteiro (como nas Tradições); por baixo, a casa por dentro, pela ordem de uma
@@ -23,20 +23,17 @@ export default function Casa() {
 
   useAnimacao(() => {
     if (semMovimento()) return;
-    // Cada fotografia abre como uma cortina ao entrar no ecrã (as da mesma fila uma a seguir à outra).
+    // Cada fotografia aparece ao entrar no ecrã (as da mesma fila uma a seguir à outra).
     gsap.utils.toArray<HTMLElement>('[data-fila]').forEach(fila => {
-      const caixas = fila.querySelectorAll('[data-cortina]');
-      const st = { trigger: fila, start: 'top 88%', once: true };
-      gsap.fromTo(caixas, { clipPath: 'inset(0% 0% 100% 0%)' }, { clipPath: 'inset(0% 0% 0% 0%)', duration: 1.3, ease: 'expo.inOut', stagger: 0.12, scrollTrigger: st });
-      gsap.fromTo(fila.querySelectorAll('[data-cortina] img'), { scale: 1.2 }, { scale: 1, duration: 1.8, ease: 'expo.out', stagger: 0.12, scrollTrigger: st });
+      entrarFotos(gsap.utils.toArray<HTMLElement>('[data-entra]', fila), { intervalo: 0.1 });
     });
   }, { scope: ref });
 
   // Uma fotografia da galeria: botão que a abre em grande. `caixa` dá o formato (e a altura nas filas).
   const foto = (i: number, caixa: string, sizes: string) => (
     <button type="button" onClick={() => setAberta(i)} className={`group block w-full text-left ${caixa}`}>
-      <span data-cortina className="relative block h-full w-full overflow-hidden rounded-[2px] bg-palha">
-        <Imagem foto={galeria[i]} sizes={sizes} className="absolute inset-0 h-full w-full object-cover transition-transform duration-[1.2s] ease-(--ease-sai) group-hover:scale-[1.04]" />
+      <span className="relative block h-full w-full overflow-hidden rounded-[2px] bg-palha">
+        <span data-entra className="absolute inset-0 block"><Imagem foto={galeria[i]} sizes={sizes} className="absolute inset-0 h-full w-full object-cover transition-transform duration-[1.2s] ease-(--ease-sai) group-hover:scale-[1.04]" /></span>
       </span>
     </button>
   );
