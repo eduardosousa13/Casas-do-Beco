@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, useSyncExternalStore, type ElementType, type ReactNode } from 'react';
+import { useRef, type ElementType, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
@@ -18,39 +18,6 @@ export { gsap, ScrollTrigger };
 // Sem movimento: preferência do sistema, ou ?estatico no endereço (para rever o estado final).
 const estatico = typeof location !== 'undefined' && new URLSearchParams(location.search).has('estatico');
 export const semMovimento = () => estatico || (typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches);
-// O mesmo, para usar no que se desenha: na build (pré-render) e no primeiro desenho do navegador vale "com
-// movimento", para o HTML gerado e o do React coincidirem; logo a seguir passa ao valor real.
-const assinarMovimento = (f: () => void) => {
-  const m = matchMedia('(prefers-reduced-motion: reduce)');
-  m.addEventListener('change', f);
-  return () => m.removeEventListener('change', f);
-};
-export const useSemMovimento = () => useSyncExternalStore(assinarMovimento, semMovimento, () => false);
-
-// Computador com rato: só aqui há secções presas e scroll horizontal. No telemóvel tudo corre em fluxo normal.
-export const GRANDE = '(min-width: 1024px) and (pointer: fine)';
-// Telemóvel, ao alto ou deitado: a hero não fica presa e o logótipo sobe com a pintura (scroll nativo, sem
-// animação ligada ao dedo). Igual à variante telefone: em index.css.
-export const TELEFONE = '(max-width: 767px), (max-height: 500px)';
-export function useGrande() {
-  const [g, setG] = useState(() => matchMedia(GRANDE).matches && !semMovimento());
-  useEffect(() => {
-    const m = matchMedia(GRANDE);
-    const f = () => setG(m.matches && !semMovimento());
-    m.addEventListener('change', f);
-    return () => m.removeEventListener('change', f);
-  }, []);
-  return g;
-}
-
-// A abertura (o logótipo a desenhar-se no index.html) só existe na primeira visita à página inicial.
-// Quem anima a seguir a ela espera por este sinal.
-export function aposAbertura(f: () => void) {
-  const estado = document.documentElement.dataset.abertura;
-  if (estado !== 'a') { f(); return () => {}; }
-  addEventListener('cdb:abertura', f, { once: true });
-  return () => removeEventListener('cdb:abertura', f);
-}
 
 // useGSAP que, durante a abertura, não prepara tudo de uma vez. Debaixo da abertura a página não se vê nem
 // faz scroll, mas preparar ali todas as animações juntas (SplitText, ScrollTrigger) prendia um telemóvel fraco

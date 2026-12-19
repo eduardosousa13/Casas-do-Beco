@@ -20,15 +20,18 @@ export function database(): pg.Pool {
 
 export async function transaction<T>(work: (db: Sql) => Promise<T>): Promise<T> {
   const client = await database().connect();
+  // A connection that failed to roll back is discarded instead of going back to the pool mid-transaction,
+  // and the caller still sees the original error, not the rollback one.
+  let broken: Error | undefined;
   try {
     await client.query('BEGIN');
     const result = await work(client);
     await client.query('COMMIT');
     return result;
   } catch (error) {
-    await client.query('ROLLBACK');
+    await client.query('ROLLBACK').catch((rollback: Error) => { broken = rollback; });
     throw error;
   } finally {
-    client.release();
+    client.release(broken);
   }
 }

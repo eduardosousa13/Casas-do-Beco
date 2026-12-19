@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { ArrowUpRight, X } from 'lucide-react';
 import { Emblema, EmblemaDesenhado, Logo } from './Marca';
@@ -20,7 +20,6 @@ export function useTopo(t: Topo) {
 export default function Estrutura() {
   const [topo, setTopo] = useState<Topo>('claro');
   const { pathname, hash } = useLocation();
-  const primeira = useRef(true);
 
   // Mudar de página: volta ao topo (ou à âncora) e recalcula as posições das animações.
   useLayoutEffect(() => {
@@ -38,7 +37,6 @@ export default function Estrutura() {
     return () => clearTimeout(t);
   }, [pathname]);
   useEffect(() => aplicarMeta(pathname), [pathname]);
-  useEffect(() => { primeira.current = false; }, []);
   useEffect(() => ligarScrollSuave(), []);
 
   // Ao tocar numa ligação para outra página, o pano verde tapa o ecrã logo no fotograma seguinte e só
@@ -209,8 +207,14 @@ function Menu({ aberto, fechar }: { aberto: boolean; fechar: () => void }) {
   );
 }
 
+// Ano do rodapé. As páginas interiores são escritas na build, com o ano da build; ao ligar-se a elas o React
+// tem de ver esse mesmo ano (senão desfazia a página e desenhava-a outra vez) e logo a seguir passa ao atual.
+declare const __ANO_BUILD__: number;
+const anoAtual = () => new Date().getFullYear();
+const semAvisos = () => () => {};
+
 function Rodape() {
-  const ano = new Date().getFullYear();
+  const ano = useSyncExternalStore(semAvisos, anoAtual, () => __ANO_BUILD__);
   const [legal, setLegal] = useState<Separador | null>(null);
   const [separador, setSeparador] = useState<Separador>('termos');
   const abrir = (s: Separador) => { setSeparador(s); setLegal(s); };

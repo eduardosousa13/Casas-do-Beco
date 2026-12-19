@@ -1,4 +1,4 @@
-import {readFile,stat,realpath} from 'node:fs/promises';
+import {stat,realpath} from 'node:fs/promises';
 import {createReadStream} from 'node:fs';
 import {Readable} from 'node:stream';
 import path from 'node:path';
@@ -37,4 +37,3 @@ export async function staticResponse(request:Request,root:string):Promise<Respon
  if(request.method==='HEAD'||size===0)return new Response(null,{status,headers});
  const stream=Readable.toWeb(createReadStream(source,{start,end}));return new Response(stream as ReadableStream<Uint8Array>,{status,headers});
 }
-export {readFile};
